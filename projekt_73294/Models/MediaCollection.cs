@@ -19,7 +19,7 @@ namespace projekt_73294.Models
         public bool Dodaj_Przedmiot(MediaItem przedmiot)
         {
             bool Czy_Duplikat = _lista_przedmiotow.Any(element => element.GetType() == przedmiot.GetType() && element.Tytul == przedmiot.Tytul && element.Data_Wydania == przedmiot.Data_Wydania && element.Rodzaj == przedmiot.Rodzaj);
-            
+
             if (Czy_Duplikat)
             {
                 return false;
@@ -34,6 +34,11 @@ namespace projekt_73294.Models
         public IReadOnlyList<MediaItem> Znajdz_Po_Tytule(string tytul)
         {
             return _lista_przedmiotow.Where(szukane => string.Equals(szukane.Tytul, tytul, StringComparison.OrdinalIgnoreCase)).ToList();
+        }
+
+        public IReadOnlyList<MediaItem> Filtruj_Po_Formacie(Format rodzaj)
+        {
+            return _lista_przedmiotow.Where(szukane => szukane.Rodzaj == rodzaj).ToList();
         }
     }
 }
