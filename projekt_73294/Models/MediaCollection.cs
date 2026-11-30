@@ -31,6 +31,13 @@ namespace projekt_73294.Models
             }
         }
 
+        public bool Usun_Przedmiot(MediaItem przedmiot)
+        {
+            bool Czy_Usuniete = _lista_przedmiotow.Remove(przedmiot);
+
+            return Czy_Usuniete;
+        }
+
         public IReadOnlyList<MediaItem> Znajdz_Po_Tytule(string tytul)
         {
             return _lista_przedmiotow.Where(szukane => string.Equals(szukane.Tytul, tytul, StringComparison.OrdinalIgnoreCase)).ToList();
@@ -39,6 +46,11 @@ namespace projekt_73294.Models
         public IReadOnlyList<MediaItem> Filtruj_Po_Formacie(Format rodzaj)
         {
             return _lista_przedmiotow.Where(szukane => szukane.Rodzaj == rodzaj).ToList();
+        }
+
+        public IReadOnlyList<MediaItem> Filtruj_Po_Typie(Type typ)
+        {
+            return _lista_przedmiotow.Where(szukana => szukana.GetType() == typ).ToList();
         }
     }
 }
