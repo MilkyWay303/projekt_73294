@@ -51,6 +51,17 @@ namespace projekt_73294.Services
             }
         }
 
+        public bool Usun_Znajomego(Znajomy znajomy)
+        {
+            bool Czy_Aktywne_Wypozyczenie = _lista_wypozyczen.Any(item => item.Znajomy == znajomy && !item.Czy_Zwrocone);
+
+            if (!_lista_znajomych.Contains(znajomy) || Czy_Aktywne_Wypozyczenie)
+            {
+                return false;
+            }
+            return _lista_znajomych.Remove(znajomy); 
+        }
+
         public bool Wypozycz_Przedmiot(MediaItem przedmiot, Znajomy znajomy, DateTime data_wypozyczenia, DateTime termin_zwrotu)
         {
             bool Czy_Znajomy_Istnieje = _lista_znajomych.Any(dane => dane == znajomy);
@@ -68,5 +79,16 @@ namespace projekt_73294.Services
             return true;
         }
 
+        public bool Zwroc_Przedmiot(MediaItem przedmiot)
+        {
+            Wypozyczenie? Znalezione_Wypozyczenie = _lista_wypozyczen.FirstOrDefault(item => item.Przedmiot == przedmiot && !item.Czy_Zwrocone);
+            
+            if (Znalezione_Wypozyczenie == null)
+            {
+                return false;
+            }
+            Znalezione_Wypozyczenie.Oznacz_Jako_Zwrocone();
+            return true;
+        }
     }
 }
