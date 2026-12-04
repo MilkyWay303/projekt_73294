@@ -1,10 +1,72 @@
-﻿using System;
+﻿using projekt_73294.Models;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
 namespace projekt_73294.Services
 {
-    internal class MediaManagerService
+    class MediaManagerService
     {
+        private readonly MediaCollection _kolekcja;
+
+        private readonly List<Znajomy> _lista_znajomych;
+
+        private readonly List<Wypozyczenie> _lista_wypozyczen;
+
+        public MediaManagerService(MediaCollection kolekcja)
+        {
+            _kolekcja = kolekcja;
+            _lista_znajomych = new List<Znajomy>();
+            _lista_wypozyczen = new List<Wypozyczenie>();
+        }
+
+        public IReadOnlyList<Znajomy> Lista_Znajomych
+        {
+            get
+            {
+                return _lista_znajomych.AsReadOnly();
+            }
+        }
+
+        public IReadOnlyList<Wypozyczenie> Lista_Wypozyczen
+        {
+            get
+            {
+                return _lista_wypozyczen.AsReadOnly();
+            }
+        }
+
+        public bool Dodaj_Znajomego(Znajomy znajomy)
+        {
+            bool Czy_Duplikat = _lista_znajomych.Any(dane => (dane.Telefon != null) && (znajomy.Telefon != null) && (dane.Telefon == znajomy.Telefon) || (dane.Email != null) && (znajomy.Email != null) && (string.Equals(dane.Email, znajomy.Email, StringComparison.OrdinalIgnoreCase)));
+
+            if (Czy_Duplikat)
+            {
+                return false;
+            }
+            else
+            {
+                _lista_znajomych.Add(znajomy);
+                return true;
+            }
+        }
+
+        public bool Wypozycz_Przedmiot(MediaItem przedmiot, Znajomy znajomy, DateTime data_wypozyczenia, DateTime termin_zwrotu)
+        {
+            bool Czy_Znajomy_Istnieje = _lista_znajomych.Any(dane => dane == znajomy);
+
+            bool Czy_Przedmiot_Jest = _kolekcja.Lista_Przedmiotow.Any(item => item == przedmiot);
+
+            bool Czy_Przedmiot_Wypozyczony = _lista_wypozyczen.Any(item => item.Przedmiot == przedmiot && !item.Czy_Zwrocone);
+
+            if (!Czy_Znajomy_Istnieje || !Czy_Przedmiot_Jest || przedmiot.Rodzaj == Format.Cyfrowe || Czy_Przedmiot_Wypozyczony)
+            {
+                return false;
+            }
+            Wypozyczenie wypozyczenie = new Wypozyczenie(przedmiot, znajomy, data_wypozyczenia, termin_zwrotu);
+            _lista_wypozyczen.Add(wypozyczenie);
+            return true;
+        }
+
     }
 }
