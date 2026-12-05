@@ -9,6 +9,7 @@ namespace projekt_73294.Models
     {
         private int _ocena;
 
+        public MediaItem Przedmiot { get; private set; }
         public int Id { get; private set; }
 
         public string? Tresc { get; set; }
@@ -34,11 +35,12 @@ namespace projekt_73294.Models
             } 
         }
 
-        public Recenzja(int ocena, string? tresc, DateTime data_wystawienia)
+        public Recenzja(int ocena, string? tresc, DateTime data_wystawienia, MediaItem przedmiot)
         {
             Ocena = ocena;
             Tresc = tresc;
             Data_Wystawienia = data_wystawienia;
+            Przedmiot = przedmiot;
         }
     }
 }
