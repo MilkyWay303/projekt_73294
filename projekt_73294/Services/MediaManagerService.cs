@@ -95,5 +95,16 @@ namespace projekt_73294.Services
             Znalezione_Wypozyczenie.Oznacz_Jako_Zwrocone();
             return true;
         }
+
+        public Wypozyczenie? Znajdz_Wypozyczenie(MediaItem przedmiot)
+        {
+            Wypozyczenie? Znalezione_Wypozyczenie = _lista_wypozyczen.FirstOrDefault(item => item.Przedmiot == przedmiot && !item.Czy_Zwrocone);
+
+            if (Znalezione_Wypozyczenie == null)
+            {
+                return null;
+            }
+            return Znalezione_Wypozyczenie;
+        }
     }
 }
