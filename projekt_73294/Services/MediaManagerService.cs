@@ -67,6 +67,11 @@ namespace projekt_73294.Services
             return _lista_znajomych.Where(dane => string.Equals(dane.Imie, znajomy, StringComparison.OrdinalIgnoreCase) || string.Equals(dane.Nazwisko, znajomy, StringComparison.OrdinalIgnoreCase) || string.Equals(dane.Email, znajomy, StringComparison.OrdinalIgnoreCase)).ToList();
         }
 
+        public IReadOnlyList<Wypozyczenie> Historia_Wypozyczen_Znajomego(Znajomy znajomy)
+        {
+            return _lista_wypozyczen.Where(dane => dane.Znajomy == znajomy).ToList();
+        }
+
         public bool Wypozycz_Przedmiot(MediaItem przedmiot, Znajomy znajomy, DateTime data_wypozyczenia, DateTime termin_zwrotu)
         {
             bool Czy_Znajomy_Istnieje = _lista_znajomych.Any(dane => dane == znajomy);
