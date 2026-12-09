@@ -1,4 +1,5 @@
 ﻿using projekt_73294.Models;
+using projekt_73294.Services;
 using System.Diagnostics;
 using System.Text;
 using System.Windows;
@@ -21,6 +22,10 @@ namespace projekt_73294
         public MainWindow()
         {
             InitializeComponent();
+            
+            DatabaseManager baza = new DatabaseManager();
+
+            baza.Utworz_Tabele();
         }
     }
 }

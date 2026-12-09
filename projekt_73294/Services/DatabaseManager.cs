@@ -1,8 +1,10 @@
-﻿using System;
+﻿using Microsoft.Data.Sqlite;
+using System;
 using System.Collections.Generic;
-using System.Text;
 using System.IO;
-using Microsoft.Data.Sqlite;
+using System.Text;
+using System.Windows.Documents;
+using System.Windows.Input;
 
 namespace projekt_73294.Services
 {
@@ -25,7 +27,32 @@ namespace projekt_73294.Services
         {
             SqliteConnection otwarcie = Utworz_Polaczenie();
             otwarcie.Open();
+            SqliteCommand pragma = new SqliteCommand("PRAGMA foreign_keys = ON", otwarcie);
+            pragma.ExecuteNonQuery();
             return otwarcie;
+        }
+
+
+        public void Utworz_Tabele()
+        {
+            using (SqliteConnection polaczenia_tabela = Otworz_Polaczenie())
+            {
+                SqliteCommand komenda_media = new SqliteCommand(
+                    "CREATE TABLE IF NOT EXISTS MediaItems (Id INTEGER PRIMARY KEY AUTOINCREMENT, Tytul TEXT NOT NULL, Data_Wydania INTEGER NOT NULL, Gatunek TEXT NOT NULL, Opis TEXT, Rodzaj TEXT NOT NULL, Typ TEXT NOT NULL)", polaczenia_tabela);
+                komenda_media.ExecuteNonQuery();
+
+                SqliteCommand komenda_znajomi = new SqliteCommand(
+                    "CREATE TABLE IF NOT EXISTS Znajomi (Id INTEGER PRIMARY KEY AUTOINCREMENT, Imie TEXT NOT NULL, Nazwisko TEXT NOT NULL, Telefon TEXT, Email TEXT)", polaczenia_tabela);
+                komenda_znajomi.ExecuteNonQuery();
+
+                SqliteCommand komenda_recenzje = new SqliteCommand(
+                    "CREATE TABLE IF NOT EXISTS Recenzje (Id INTEGER PRIMARY KEY AUTOINCREMENT, Tresc TEXT, Data_Wystawienia TEXT, Ocena INTEGER, Przedmiot INTEGER NOT NULL REFERENCES MediaItems(Id))", polaczenia_tabela);
+                komenda_recenzje.ExecuteNonQuery();
+
+                SqliteCommand komenda_wypozyczenia = new SqliteCommand(
+                    "CREATE TABLE IF NOT EXISTS Wypozyczenia (Id INTEGER PRIMARY KEY AUTOINCREMENT, Przedmiot INTEGER NOT NULL REFERENCES MediaItems(Id), Znajomy INTEGER NOT NULL REFERENCES Znajomi(Id), Data_Wypozyczenia TEXT NOT NULL, Termin_Zwrotu TEXT NOT NULL, Data_Zwrotu TEXT NULL)", polaczenia_tabela);
+                komenda_wypozyczenia.ExecuteNonQuery();
+            }
         }
     }
 }
