@@ -9,13 +9,16 @@ namespace projekt_73294.Services
     {
         private readonly MediaCollection _kolekcja;
 
+        private readonly DatabaseManager _baza;
+
         private readonly List<Znajomy> _lista_znajomych;
 
         private readonly List<Wypozyczenie> _lista_wypozyczen;
 
-        public MediaManagerService(MediaCollection kolekcja)
+        public MediaManagerService(MediaCollection kolekcja, DatabaseManager baza)
         {
             _kolekcja = kolekcja;
+            _baza = baza;
             _lista_znajomych = new List<Znajomy>();
             _lista_wypozyczen = new List<Wypozyczenie>();
         }
@@ -110,6 +113,20 @@ namespace projekt_73294.Services
                 return null;
             }
             return Znalezione_Wypozyczenie;
+        }
+
+        public bool Dodaj_Przedmiot(MediaItem przedmiot)
+        {
+            if (_kolekcja.Czy_Duplikat(przedmiot))
+            {
+                return false;
+            }
+            else
+            {
+                _baza.Dodaj_MediaItem(przedmiot);
+                _kolekcja.Dodaj_Przedmiot(przedmiot);
+                return true;
+            }
         }
     }
 }
