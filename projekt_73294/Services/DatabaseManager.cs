@@ -1,4 +1,5 @@
 ﻿using Microsoft.Data.Sqlite;
+using projekt_73294.Models;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -53,6 +54,51 @@ namespace projekt_73294.Services
                     "CREATE TABLE IF NOT EXISTS Wypozyczenia (Id INTEGER PRIMARY KEY AUTOINCREMENT, Przedmiot INTEGER NOT NULL REFERENCES MediaItems(Id), Znajomy INTEGER NOT NULL REFERENCES Znajomi(Id), Data_Wypozyczenia TEXT NOT NULL, Termin_Zwrotu TEXT NOT NULL, Data_Zwrotu TEXT NULL)", polaczenia_tabela);
                 komenda_wypozyczenia.ExecuteNonQuery();
             }
+        }
+
+        public int Dodaj_MediaItem(MediaItem przedmiot)
+        {
+            using (SqliteConnection polaczenia_tebela = Otworz_Polaczenie())
+            {
+                SqliteCommand komenda_dodanie = new SqliteCommand(
+                    "INSERT INTO MediaItems (Tytul, Data_Wydania, Gatunek, Opis, Rodzaj, Typ) VALUES (@Tytul, @Data_Wydania, @Gatunek, @Opis, @Rodzaj, @Typ)", polaczenia_tebela);
+                komenda_dodanie.Parameters.AddWithValue("@Tytul", przedmiot.Tytul);
+                komenda_dodanie.Parameters.AddWithValue("@Data_Wydania", przedmiot.Data_Wydania);
+                komenda_dodanie.Parameters.AddWithValue("@Gatunek", przedmiot.Gatunek);
+                komenda_dodanie.Parameters.AddWithValue("@Opis", przedmiot.Opis);
+                komenda_dodanie.Parameters.AddWithValue("@Rodzaj", przedmiot.Rodzaj.ToString());
+                string typ;
+                if (przedmiot is Film) {
+                    typ = "Film";
+                    komenda_dodanie.Parameters.AddWithValue("@Typ", typ);
+                }
+                else if (przedmiot is Gra) {
+                    typ = "Gra";
+                    komenda_dodanie.Parameters.AddWithValue("@Typ", typ);
+                }
+                else if (przedmiot is Muzyka) {
+                    typ = "Muzyka";
+                    komenda_dodanie.Parameters.AddWithValue("@Typ", typ);
+                }
+                else
+                {
+                    throw new ArgumentException("Wytąpił Błąd");
+                }
+                komenda_dodanie.ExecuteNonQuery();
+
+                using (SqliteCommand komenda_zwracanie = new SqliteCommand("Select last_insert_rowid()", polaczenia_tebela))
+                {
+                    object? wynik = komenda_zwracanie.ExecuteScalar();
+                    int id = Convert.ToInt32(wynik);
+                    przedmiot.Ustaw_Id(id);
+                    return id;
+                }
+            }
+        }
+
+        public void Usun_MediaItem(int id)
+        {
+
         }
     }
 }
