@@ -55,6 +55,11 @@ namespace projekt_73294.Models
                 throw new InvalidOperationException("Przedmiot został już zwrócony");
             }
         }
+
+        internal void Ustaw_Id(int id)
+        {
+            Id = id;
+        }
     }
 }
 

@@ -23,5 +23,10 @@ namespace projekt_73294.Models
             Telefon = telefon;
             Email = email;
         }
+
+        internal void Ustaw_Id(int id)
+        {
+            Id = id;
+        }
     }
 }

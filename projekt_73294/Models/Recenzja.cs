@@ -42,5 +42,10 @@ namespace projekt_73294.Models
             Data_Wystawienia = data_wystawienia;
             Przedmiot = przedmiot;
         }
+
+        internal void Ustaw_Id(int id)
+        {
+            Id = id;
+        }
     }
 }

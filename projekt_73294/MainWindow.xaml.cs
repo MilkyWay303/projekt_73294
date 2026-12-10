@@ -22,10 +22,6 @@ namespace projekt_73294
         public MainWindow()
         {
             InitializeComponent();
-            
-            DatabaseManager baza = new DatabaseManager();
-
-            baza.Utworz_Tabele();
         }
     }
 }
