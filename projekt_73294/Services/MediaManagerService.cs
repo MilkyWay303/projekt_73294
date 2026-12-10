@@ -128,5 +128,18 @@ namespace projekt_73294.Services
                 return true;
             }
         }
+
+        public bool Usun_Przedmiot(MediaItem przedmiot)
+        {
+            if (!_baza.Usun_MediaItem(przedmiot))
+            {
+                return false;
+            }
+            else
+            {
+                _kolekcja.Usun_Przedmiot(przedmiot);
+                return true;
+            }
+        }
     }
 }
