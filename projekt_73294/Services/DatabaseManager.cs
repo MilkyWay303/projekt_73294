@@ -58,10 +58,10 @@ namespace projekt_73294.Services
 
         public int Dodaj_MediaItem(MediaItem przedmiot)
         {
-            using (SqliteConnection polaczenia_tebela = Otworz_Polaczenie())
+            using (SqliteConnection polaczenia_tabela = Otworz_Polaczenie())
             {
                 SqliteCommand komenda_dodanie = new SqliteCommand(
-                    "INSERT INTO MediaItems (Tytul, Data_Wydania, Gatunek, Opis, Rodzaj, Typ) VALUES (@Tytul, @Data_Wydania, @Gatunek, @Opis, @Rodzaj, @Typ)", polaczenia_tebela);
+                    "INSERT INTO MediaItems (Tytul, Data_Wydania, Gatunek, Opis, Rodzaj, Typ) VALUES (@Tytul, @Data_Wydania, @Gatunek, @Opis, @Rodzaj, @Typ)", polaczenia_tabela);
                 komenda_dodanie.Parameters.AddWithValue("@Tytul", przedmiot.Tytul);
                 komenda_dodanie.Parameters.AddWithValue("@Data_Wydania", przedmiot.Data_Wydania);
                 komenda_dodanie.Parameters.AddWithValue("@Gatunek", przedmiot.Gatunek);
@@ -86,7 +86,7 @@ namespace projekt_73294.Services
                 }
                 komenda_dodanie.ExecuteNonQuery();
 
-                using (SqliteCommand komenda_zwracanie = new SqliteCommand("Select last_insert_rowid()", polaczenia_tebela))
+                using (SqliteCommand komenda_zwracanie = new SqliteCommand("Select last_insert_rowid()", polaczenia_tabela))
                 {
                     object? wynik = komenda_zwracanie.ExecuteScalar();
                     int id = Convert.ToInt32(wynik);
@@ -96,9 +96,23 @@ namespace projekt_73294.Services
             }
         }
 
-        public void Usun_MediaItem(int id)
+        public bool Usun_MediaItem(MediaItem przedmiot)
         {
-
+            using (SqliteConnection polaczenia_tabela = Otworz_Polaczenie())
+            {
+                int pobrane_id = przedmiot.Id;
+                
+                using (SqliteCommand komenda_usuwanie = new SqliteCommand("DELETE FROM MediaItems WHERE Id = @Id", polaczenia_tabela))
+                {
+                    komenda_usuwanie.Parameters.AddWithValue("@Id", pobrane_id);
+                    int wynik = komenda_usuwanie.ExecuteNonQuery();
+                    if (wynik > 0)
+                    {
+                        return true;
+                    }
+                    return false;
+                }
+            }
         }
     }
 }
