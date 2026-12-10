@@ -10,7 +10,7 @@ namespace projekt_73294.Models
         Cyfrowe,
     }
 
-    abstract class MediaItem
+    public abstract class MediaItem
     {
         public int Id { get; private set; }
         public string Tytul { get; private set; }
@@ -31,5 +31,10 @@ namespace projekt_73294.Models
         }
 
         public abstract string Wyswietl_Szczegoly();
+
+        internal void Ustaw_Id(int id)
+        {
+            Id = id;
+        }
     }
 }
