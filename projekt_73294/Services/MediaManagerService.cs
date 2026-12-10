@@ -1,4 +1,5 @@
-﻿using projekt_73294.Models;
+﻿using Microsoft.Data.Sqlite;
+using projekt_73294.Models;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -131,14 +132,21 @@ namespace projekt_73294.Services
 
         public bool Usun_Przedmiot(MediaItem przedmiot)
         {
-            if (!_baza.Usun_MediaItem(przedmiot))
+            try
+            {
+                if (!_baza.Usun_MediaItem(przedmiot))
+                {
+                    return false;
+                }
+                else
+                {
+                    _kolekcja.Usun_Przedmiot(przedmiot);
+                    return true;
+                }
+            }
+            catch (SqliteException)
             {
                 return false;
-            }
-            else
-            {
-                _kolekcja.Usun_Przedmiot(przedmiot);
-                return true;
             }
         }
     }
