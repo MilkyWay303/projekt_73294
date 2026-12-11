@@ -50,6 +50,7 @@ namespace projekt_73294.Services
             }
             else
             {
+                _baza.Dodaj_Znajomego(znajomy);
                 _lista_znajomych.Add(znajomy);
                 return true;
             }
@@ -58,12 +59,22 @@ namespace projekt_73294.Services
         public bool Usun_Znajomego(Znajomy znajomy)
         {
             bool Czy_Aktywne_Wypozyczenie = _lista_wypozyczen.Any(item => item.Znajomy == znajomy && !item.Czy_Zwrocone);
-
-            if (!_lista_znajomych.Contains(znajomy) || Czy_Aktywne_Wypozyczenie)
+            try
+            {
+                if (!_lista_znajomych.Contains(znajomy) || Czy_Aktywne_Wypozyczenie || !_baza.Usun_Znajomego(znajomy))
+                {
+                    return false;
+                }
+                else
+                {
+                    _lista_znajomych.Remove(znajomy);
+                    return true;
+                }
+            }
+            catch (SqliteException)
             {
                 return false;
             }
-            return _lista_znajomych.Remove(znajomy); 
         }
 
         public IReadOnlyList<Znajomy> Znajdz_Znajomego(string znajomy)
