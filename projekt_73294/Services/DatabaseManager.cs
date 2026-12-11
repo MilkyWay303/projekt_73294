@@ -60,32 +60,35 @@ namespace projekt_73294.Services
         {
             using (SqliteConnection polaczenia_tabela = Otworz_Polaczenie())
             {
-                SqliteCommand komenda_dodanie = new SqliteCommand(
-                    "INSERT INTO MediaItems (Tytul, Data_Wydania, Gatunek, Opis, Rodzaj, Typ) VALUES (@Tytul, @Data_Wydania, @Gatunek, @Opis, @Rodzaj, @Typ)", polaczenia_tabela);
-                komenda_dodanie.Parameters.AddWithValue("@Tytul", przedmiot.Tytul);
-                komenda_dodanie.Parameters.AddWithValue("@Data_Wydania", przedmiot.Data_Wydania);
-                komenda_dodanie.Parameters.AddWithValue("@Gatunek", przedmiot.Gatunek);
-                komenda_dodanie.Parameters.AddWithValue("@Opis", przedmiot.Opis);
-                komenda_dodanie.Parameters.AddWithValue("@Rodzaj", przedmiot.Rodzaj.ToString());
-                string typ;
-                if (przedmiot is Film) {
-                    typ = "Film";
-                    komenda_dodanie.Parameters.AddWithValue("@Typ", typ);
-                }
-                else if (przedmiot is Gra) {
-                    typ = "Gra";
-                    komenda_dodanie.Parameters.AddWithValue("@Typ", typ);
-                }
-                else if (przedmiot is Muzyka) {
-                    typ = "Muzyka";
-                    komenda_dodanie.Parameters.AddWithValue("@Typ", typ);
-                }
-                else
+                using (SqliteCommand komenda_dodanie = new SqliteCommand("INSERT INTO MediaItems (Tytul, Data_Wydania, Gatunek, Opis, Rodzaj, Typ) VALUES (@Tytul, @Data_Wydania, @Gatunek, @Opis, @Rodzaj, @Typ)", polaczenia_tabela))
                 {
-                    throw new ArgumentException("Wytąpił Błąd");
+                    komenda_dodanie.Parameters.AddWithValue("@Tytul", przedmiot.Tytul);
+                    komenda_dodanie.Parameters.AddWithValue("@Data_Wydania", przedmiot.Data_Wydania);
+                    komenda_dodanie.Parameters.AddWithValue("@Gatunek", przedmiot.Gatunek);
+                    komenda_dodanie.Parameters.AddWithValue("@Opis", przedmiot.Opis);
+                    komenda_dodanie.Parameters.AddWithValue("@Rodzaj", przedmiot.Rodzaj.ToString());
+                    string typ;
+                    if (przedmiot is Film)
+                    {
+                        typ = "Film";
+                        komenda_dodanie.Parameters.AddWithValue("@Typ", typ);
+                    }
+                    else if (przedmiot is Gra)
+                    {
+                        typ = "Gra";
+                        komenda_dodanie.Parameters.AddWithValue("@Typ", typ);
+                    }
+                    else if (przedmiot is Muzyka)
+                    {
+                        typ = "Muzyka";
+                        komenda_dodanie.Parameters.AddWithValue("@Typ", typ);
+                    }
+                    else
+                    {
+                        throw new ArgumentException("Wytąpił Błąd");
+                    }
+                    komenda_dodanie.ExecuteNonQuery();
                 }
-                komenda_dodanie.ExecuteNonQuery();
-
                 using (SqliteCommand komenda_zwracanie = new SqliteCommand("Select last_insert_rowid()", polaczenia_tabela))
                 {
                     object? wynik = komenda_zwracanie.ExecuteScalar();
@@ -103,6 +106,48 @@ namespace projekt_73294.Services
                 int pobrane_id = przedmiot.Id;
                 
                 using (SqliteCommand komenda_usuwanie = new SqliteCommand("DELETE FROM MediaItems WHERE Id = @Id", polaczenia_tabela))
+                {
+                    komenda_usuwanie.Parameters.AddWithValue("@Id", pobrane_id);
+                    int wynik = komenda_usuwanie.ExecuteNonQuery();
+                    if (wynik > 0)
+                    {
+                        return true;
+                    }
+                    return false;
+                }
+            }
+        }
+
+        public int Dodaj_Znajomego(Znajomy znajomy)
+        {
+            using (SqliteConnection polaczenia_tabela = Otworz_Polaczenie())
+            {
+                using (SqliteCommand komenda_dodanie = new SqliteCommand("INSERT INTO Znajomi (Imie, Nazwisko, Telefon, Email) VALUES (@Imie, @Nazwisko, @Telefon, @Email)", polaczenia_tabela))
+                {
+                    komenda_dodanie.Parameters.AddWithValue("@Imie", znajomy.Imie);
+                    komenda_dodanie.Parameters.AddWithValue("@Nazwisko", znajomy.Nazwisko);
+                    komenda_dodanie.Parameters.AddWithValue("@Telefon", znajomy.Telefon);
+                    komenda_dodanie.Parameters.AddWithValue("@Email", znajomy.Email);
+
+                    komenda_dodanie.ExecuteNonQuery();
+                }
+                using (SqliteCommand komenda_zwracanie = new SqliteCommand("Select last_insert_rowid()", polaczenia_tabela))
+                {
+                    object? wynik = komenda_zwracanie.ExecuteScalar();
+                    int id = Convert.ToInt32(wynik);
+                    znajomy.Ustaw_Id(id);
+                    return id;
+                }
+            }
+        }
+
+        public bool Usun_Znajomego(Znajomy znajomy)
+        {
+            using (SqliteConnection polaczenia_tabela = Otworz_Polaczenie())
+            {
+                int pobrane_id = znajomy.Id;
+
+                using (SqliteCommand komenda_usuwanie = new SqliteCommand("DELETE FROM Znajomi WHERE Id = @Id", polaczenia_tabela))
                 {
                     komenda_usuwanie.Parameters.AddWithValue("@Id", pobrane_id);
                     int wynik = komenda_usuwanie.ExecuteNonQuery();
