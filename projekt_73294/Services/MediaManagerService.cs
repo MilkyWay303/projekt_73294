@@ -16,12 +16,15 @@ namespace projekt_73294.Services
 
         private readonly List<Wypozyczenie> _lista_wypozyczen;
 
+        private readonly List<Recenzja> _lista_recenzji;
+
         public MediaManagerService(MediaCollection kolekcja, DatabaseManager baza)
         {
             _kolekcja = kolekcja;
             _baza = baza;
             _lista_znajomych = new List<Znajomy>();
             _lista_wypozyczen = new List<Wypozyczenie>();
+            _lista_recenzji = new List<Recenzja>();
         }
 
         public IReadOnlyList<Znajomy> Lista_Znajomych
@@ -152,6 +155,42 @@ namespace projekt_73294.Services
                 else
                 {
                     _kolekcja.Usun_Przedmiot(przedmiot);
+                    return true;
+                }
+            }
+            catch (SqliteException)
+            {
+                return false;
+            }
+        }
+
+        public bool Dodaj_Recenzje(Recenzja recenzja)
+        {
+            bool Czy_Istnieje = _kolekcja.Lista_Przedmiotow.Any(item => item == recenzja.Przedmiot);
+
+            if (!Czy_Istnieje)
+            {
+                return false;
+            }
+            else
+            {
+                _baza.Dodaj_Recenzje(recenzja);
+                _lista_recenzji.Add(recenzja);
+                return true;
+            }
+        }
+
+        public bool Usun_Recenzje(Recenzja recenzja)
+        {
+            try
+            {
+                if (!_lista_recenzji.Contains(recenzja) || !_baza.Usun_Recenzje(recenzja))
+                {
+                    return false;
+                }
+                else
+                {
+                    _lista_recenzji.Remove(recenzja);
                     return true;
                 }
             }
