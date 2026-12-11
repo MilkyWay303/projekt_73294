@@ -4,7 +4,7 @@ using System.Text;
 
 namespace projekt_73294.Models
 {
-    class Znajomy
+    public class Znajomy
     {
         public int Id { get; private set; }
 
