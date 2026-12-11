@@ -189,7 +189,7 @@ namespace projekt_73294.Services
             {
                 int pobrane_id = recenzja.Id;
 
-                using (SqliteCommand komenda_usuwanie = new SqliteCommand("DELETE FROM Znajomi WHERE Id = @Id", polaczenia_tabela))
+                using (SqliteCommand komenda_usuwanie = new SqliteCommand("DELETE FROM Recenzje WHERE Id = @Id", polaczenia_tabela))
                 {
                     komenda_usuwanie.Parameters.AddWithValue("@Id", pobrane_id);
                     int wynik = komenda_usuwanie.ExecuteNonQuery();
