@@ -5,7 +5,7 @@ using System.Text;
 
 namespace projekt_73294.Models
 {
-    class Recenzja
+    public class Recenzja
     {
         private int _ocena;
 
