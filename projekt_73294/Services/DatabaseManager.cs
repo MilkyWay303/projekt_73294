@@ -159,5 +159,47 @@ namespace projekt_73294.Services
                 }
             }
         }
+
+        public int Dodaj_Recenzje(Recenzja recenzja)
+        {
+            using (SqliteConnection polaczenia_tabela = Otworz_Polaczenie())
+            {
+                using (SqliteCommand komenda_dodanie = new SqliteCommand("INSERT INTO Recenzje (Tresc, Data_Wystawienia, Ocena, Przedmiot) VALUES (@Tresc, @Data_Wystawienia, @Ocena, @Przedmiot)", polaczenia_tabela))
+                {
+                    komenda_dodanie.Parameters.AddWithValue("@Tresc", recenzja.Tresc);
+                    komenda_dodanie.Parameters.AddWithValue("@Data_Wystawienia", recenzja.Data_Wystawienia.ToString("O"));
+                    komenda_dodanie.Parameters.AddWithValue("@Ocena", recenzja.Ocena);
+                    komenda_dodanie.Parameters.AddWithValue("@Przedmiot", recenzja.Przedmiot.Id);
+
+                    komenda_dodanie.ExecuteNonQuery();
+                }
+                using (SqliteCommand komenda_zwracanie = new SqliteCommand("Select last_insert_rowid()", polaczenia_tabela))
+                {
+                    object? wynik = komenda_zwracanie.ExecuteScalar();
+                    int id = Convert.ToInt32(wynik);
+                    recenzja.Ustaw_Id(id);
+                    return id;
+                }
+            }
+        }
+
+        public bool Usun_Recenzje(Recenzja recenzja)
+        {
+            using (SqliteConnection polaczenia_tabela = Otworz_Polaczenie())
+            {
+                int pobrane_id = recenzja.Id;
+
+                using (SqliteCommand komenda_usuwanie = new SqliteCommand("DELETE FROM Znajomi WHERE Id = @Id", polaczenia_tabela))
+                {
+                    komenda_usuwanie.Parameters.AddWithValue("@Id", pobrane_id);
+                    int wynik = komenda_usuwanie.ExecuteNonQuery();
+                    if (wynik > 0)
+                    {
+                        return true;
+                    }
+                    return false;
+                }
+            }
+        }
     }
 }
