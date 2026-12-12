@@ -103,6 +103,7 @@ namespace projekt_73294.Services
                 return false;
             }
             Wypozyczenie wypozyczenie = new Wypozyczenie(przedmiot, znajomy, data_wypozyczenia, termin_zwrotu);
+            _baza.Dodaj_Wypozyczenie(wypozyczenie);
             _lista_wypozyczen.Add(wypozyczenie);
             return true;
         }
@@ -111,7 +112,7 @@ namespace projekt_73294.Services
         {
             Wypozyczenie? Znalezione_Wypozyczenie = _lista_wypozyczen.FirstOrDefault(item => item.Przedmiot == przedmiot && !item.Czy_Zwrocone);
             
-            if (Znalezione_Wypozyczenie == null)
+            if (Znalezione_Wypozyczenie == null || !_baza.Zwroc_Wypozyczenie(Znalezione_Wypozyczenie))
             {
                 return false;
             }
