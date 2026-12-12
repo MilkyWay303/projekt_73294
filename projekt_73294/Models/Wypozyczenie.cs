@@ -4,7 +4,7 @@ using System.Text;
 
 namespace projekt_73294.Models
 {
-    class Wypozyczenie
+    public class Wypozyczenie
     {
         public int Id { get; private set; }
 
