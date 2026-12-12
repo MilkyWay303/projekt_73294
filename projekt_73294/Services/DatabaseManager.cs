@@ -201,5 +201,63 @@ namespace projekt_73294.Services
                 }
             }
         }
+
+        public int Dodaj_Wypozyczenie(Wypozyczenie wypozyczenie)
+        {
+            using (SqliteConnection polaczenia_tabela = Otworz_Polaczenie())
+            {
+                using (SqliteCommand komenda_dodanie = new SqliteCommand("INSERT INTO Wypozyczenia (Przedmiot, Znajomy, Data_Wypozyczenia, Termin_Zwrotu, Data_Zwrotu) VALUES (@Przedmiot, @Znajomy, @Data_Wypozyczenia, @Termin_Zwrotu, @Data_Zwrotu)", polaczenia_tabela))
+                {
+                    komenda_dodanie.Parameters.AddWithValue("@Przedmiot", wypozyczenie.Przedmiot.Id);
+                    komenda_dodanie.Parameters.AddWithValue("@Znajomy", wypozyczenie.Znajomy.Id);
+                    komenda_dodanie.Parameters.AddWithValue("@Data_Wypozyczenia", wypozyczenie.Data_Wypozyczenia.ToString("O"));
+                    komenda_dodanie.Parameters.AddWithValue("@Termin_Zwrotu", wypozyczenie.Termin_Zwrotu.ToString("O"));
+                    if (!wypozyczenie.Data_Zwrotu.HasValue)
+                    {
+                        komenda_dodanie.Parameters.AddWithValue("@Data_Zwrotu", DBNull.Value);
+                    }
+                    else
+                    {
+                        komenda_dodanie.Parameters.AddWithValue("@Data_Zwrotu", wypozyczenie.Data_Zwrotu.Value.ToString("O"));
+                    }
+
+                    komenda_dodanie.ExecuteNonQuery();
+                }
+                using (SqliteCommand komenda_zwracanie = new SqliteCommand("Select last_insert_rowid()", polaczenia_tabela))
+                {
+                    object? wynik = komenda_zwracanie.ExecuteScalar();
+                    int id = Convert.ToInt32(wynik);
+                    wypozyczenie.Ustaw_Id(id);
+                    return id;
+                }
+            }
+        }
+
+        public bool Zwroc_Wypozyczenie(Wypozyczenie wypozyczenie)
+        {
+            using (SqliteConnection polaczenia_tabela = Otworz_Polaczenie())
+            {
+                int pobrane_id = wypozyczenie.Id;
+
+                string data_zwrotu = string.Empty;
+
+                if (wypozyczenie.Data_Zwrotu.HasValue)
+                {
+                    data_zwrotu = wypozyczenie.Data_Zwrotu.Value.ToString("O");
+                }
+
+                using (SqliteCommand komenda_usuwanie = new SqliteCommand("UPDATE Wypozyczenia SET Data_Zwrotu = @Data_Zwrotu WHERE Id = @Id", polaczenia_tabela))
+                {
+                    komenda_usuwanie.Parameters.AddWithValue("@Id", pobrane_id);
+                    komenda_usuwanie.Parameters.AddWithValue("@Data_Zwrotu", data_zwrotu);
+                    int wynik = komenda_usuwanie.ExecuteNonQuery();
+                    if (wynik > 0)
+                    {
+                        return true;
+                    }
+                    return false;
+                }
+            }
+        }
     }
 }
