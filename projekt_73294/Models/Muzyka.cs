@@ -21,7 +21,7 @@ namespace projekt_73294.Models
 
         public override string Wyswietl_Szczegoly()
         {
-            return $"Tytuł: {Tytul}\n Wykonawca: {Wykonawca}\n Czas trwania: {Czas_Trwania}\n Rok Wydania: {Data_Wydania}\n Wytwórnia: {Album}";
+            return $"Tytuł: {Tytul}\n Wykonawca: {Wykonawca}\n Czas trwania: {Czas_Trwania}\n Rok Wydania: {Data_Wydania}\n Album: {Album}";
         }
     }
 }
