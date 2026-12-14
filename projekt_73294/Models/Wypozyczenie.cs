@@ -38,21 +38,11 @@ namespace projekt_73294.Models
             Termin_Zwrotu = termin_zwrotu;
         }
 
-        public void Oznacz_Jako_Zwrocone()
+        public void Oznacz_Jako_Zwrocone(DateTime data_zwrotu)
         {
-
-            if (!Data_Zwrotu.HasValue)
+            if (!Czy_Zwrocone)
             {
-                DateTime teraz = DateTime.Now;
-                if (Data_Wypozyczenia > teraz)
-                {
-                    throw new ArgumentException("Data zwrotu nie może być wcześniej niż data wypożyczenia", nameof(Data_Zwrotu));
-                }
-                Data_Zwrotu = teraz;
-            }
-            else
-            {
-                throw new InvalidOperationException("Przedmiot został już zwrócony");
+                Data_Zwrotu = data_zwrotu;
             }
         }
 
