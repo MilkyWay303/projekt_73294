@@ -39,7 +39,7 @@ namespace projekt_73294.Services
             using (SqliteConnection polaczenia_tabela = Otworz_Polaczenie())
             {
                 SqliteCommand komenda_media = new SqliteCommand(
-                    "CREATE TABLE IF NOT EXISTS MediaItems (Id INTEGER PRIMARY KEY AUTOINCREMENT, Tytul TEXT NOT NULL, Data_Wydania INTEGER NOT NULL, Gatunek TEXT NOT NULL, Opis TEXT, Rodzaj TEXT NOT NULL, Typ TEXT NOT NULL)", polaczenia_tabela);
+                    "CREATE TABLE IF NOT EXISTS MediaItems (Id INTEGER PRIMARY KEY AUTOINCREMENT, Tytul TEXT NOT NULL, Data_Wydania INTEGER NOT NULL, Gatunek TEXT NOT NULL, Opis TEXT, Rodzaj TEXT NOT NULL, Typ TEXT NOT NULL, Rezyser TEXT, Czas_Trwania INTEGER, Studio TEXT, Producent TEXT, Platforma TEXT, Wykonawca TEXT, Album TEXT)", polaczenia_tabela);
                 komenda_media.ExecuteNonQuery();
 
                 SqliteCommand komenda_znajomi = new SqliteCommand(
@@ -60,33 +60,59 @@ namespace projekt_73294.Services
         {
             using (SqliteConnection polaczenia_tabela = Otworz_Polaczenie())
             {
-                using (SqliteCommand komenda_dodanie = new SqliteCommand("INSERT INTO MediaItems (Tytul, Data_Wydania, Gatunek, Opis, Rodzaj, Typ) VALUES (@Tytul, @Data_Wydania, @Gatunek, @Opis, @Rodzaj, @Typ)", polaczenia_tabela))
+                using (SqliteCommand komenda_dodanie = new SqliteCommand("INSERT INTO MediaItems (Tytul, Data_Wydania, Gatunek, Opis, Rodzaj, Typ, Rezyser, Czas_Trwania, Studio, Producent, Platforma, Wykonawca, Album) VALUES (@Tytul, @Data_Wydania, @Gatunek, @Opis, @Rodzaj, @Typ, @Rezyser, @Czas_Trwania, @Studio, @Producent, @Platforma, @Wykonawca, @Album)", polaczenia_tabela))
                 {
                     komenda_dodanie.Parameters.AddWithValue("@Tytul", przedmiot.Tytul);
                     komenda_dodanie.Parameters.AddWithValue("@Data_Wydania", przedmiot.Data_Wydania);
                     komenda_dodanie.Parameters.AddWithValue("@Gatunek", przedmiot.Gatunek);
-                    komenda_dodanie.Parameters.AddWithValue("@Opis", przedmiot.Opis);
+                    if (przedmiot.Opis == null)
+                    {
+                        komenda_dodanie.Parameters.AddWithValue("@Opis", DBNull.Value);
+                    }
+                    else
+                    {
+                        komenda_dodanie.Parameters.AddWithValue("@Opis", przedmiot.Opis);
+                    }
                     komenda_dodanie.Parameters.AddWithValue("@Rodzaj", przedmiot.Rodzaj.ToString());
                     string typ;
-                    if (przedmiot is Film)
+                    if (przedmiot is Film film)
                     {
                         typ = "Film";
-                        komenda_dodanie.Parameters.AddWithValue("@Typ", typ);
+                        komenda_dodanie.Parameters.AddWithValue("@Rezyser", film.Rezyser);
+                        komenda_dodanie.Parameters.AddWithValue("@Czas_Trwania", film.Czas_Trwania);
+                        komenda_dodanie.Parameters.AddWithValue("@Studio", film.Studio);
+                        komenda_dodanie.Parameters.AddWithValue("@Producent", DBNull.Value);
+                        komenda_dodanie.Parameters.AddWithValue("@Platforma", DBNull.Value);
+                        komenda_dodanie.Parameters.AddWithValue("@Wykonawca", DBNull.Value);
+                        komenda_dodanie.Parameters.AddWithValue("@Album", DBNull.Value);
                     }
-                    else if (przedmiot is Gra)
+                    else if (przedmiot is Gra gra)
                     {
                         typ = "Gra";
-                        komenda_dodanie.Parameters.AddWithValue("@Typ", typ);
+                        komenda_dodanie.Parameters.AddWithValue("@Rezyser", DBNull.Value);
+                        komenda_dodanie.Parameters.AddWithValue("@Czas_Trwania", DBNull.Value);
+                        komenda_dodanie.Parameters.AddWithValue("@Studio", DBNull.Value);
+                        komenda_dodanie.Parameters.AddWithValue("@Producent", gra.Producent);
+                        komenda_dodanie.Parameters.AddWithValue("@Platforma", gra.Platforma);
+                        komenda_dodanie.Parameters.AddWithValue("@Wykonawca", DBNull.Value);
+                        komenda_dodanie.Parameters.AddWithValue("@Album", DBNull.Value);
                     }
-                    else if (przedmiot is Muzyka)
+                    else if (przedmiot is Muzyka muzyka)
                     {
                         typ = "Muzyka";
-                        komenda_dodanie.Parameters.AddWithValue("@Typ", typ);
+                        komenda_dodanie.Parameters.AddWithValue("@Rezyser", DBNull.Value);
+                        komenda_dodanie.Parameters.AddWithValue("@Czas_Trwania", muzyka.Czas_Trwania);
+                        komenda_dodanie.Parameters.AddWithValue("@Studio", DBNull.Value);
+                        komenda_dodanie.Parameters.AddWithValue("@Producent", DBNull.Value);
+                        komenda_dodanie.Parameters.AddWithValue("@Platforma", DBNull.Value);
+                        komenda_dodanie.Parameters.AddWithValue("@Wykonawca", muzyka.Wykonawca);
+                        komenda_dodanie.Parameters.AddWithValue("@Album", muzyka.Album);
                     }
                     else
                     {
                         throw new ArgumentException("Wytąpił Błąd");
                     }
+                    komenda_dodanie.Parameters.AddWithValue("@Typ", typ);
                     komenda_dodanie.ExecuteNonQuery();
                 }
                 using (SqliteCommand komenda_zwracanie = new SqliteCommand("Select last_insert_rowid()", polaczenia_tabela))
@@ -233,31 +259,216 @@ namespace projekt_73294.Services
             }
         }
 
-        public bool Zwroc_Wypozyczenie(Wypozyczenie wypozyczenie)
+
+        public bool Zwroc_Wypozyczenie(Wypozyczenie wypozyczenie, DateTime data_zwrotu)
         {
             using (SqliteConnection polaczenia_tabela = Otworz_Polaczenie())
             {
                 int pobrane_id = wypozyczenie.Id;
+                string data = data_zwrotu.ToString("O");
 
-                string data_zwrotu = string.Empty;
-
-                if (wypozyczenie.Data_Zwrotu.HasValue)
+                using (SqliteCommand komenda = new SqliteCommand(
+                    "UPDATE Wypozyczenia SET Data_Zwrotu = @Data_Zwrotu WHERE Id = @Id",
+                    polaczenia_tabela))
                 {
-                    data_zwrotu = wypozyczenie.Data_Zwrotu.Value.ToString("O");
-                }
+                    komenda.Parameters.AddWithValue("@Id", pobrane_id);
+                    komenda.Parameters.AddWithValue("@Data_Zwrotu", data);
 
-                using (SqliteCommand komenda_usuwanie = new SqliteCommand("UPDATE Wypozyczenia SET Data_Zwrotu = @Data_Zwrotu WHERE Id = @Id", polaczenia_tabela))
-                {
-                    komenda_usuwanie.Parameters.AddWithValue("@Id", pobrane_id);
-                    komenda_usuwanie.Parameters.AddWithValue("@Data_Zwrotu", data_zwrotu);
-                    int wynik = komenda_usuwanie.ExecuteNonQuery();
+                    int wynik = komenda.ExecuteNonQuery();
+
                     if (wynik > 0)
-                    {
                         return true;
-                    }
+
                     return false;
                 }
             }
         }
+
+
+        public List<MediaItem> Pobierz_MediaItems()
+        {
+            List<MediaItem> lista_przedmiotow = new List<MediaItem>();
+            using (SqliteConnection polaczenia_tabela = Otworz_Polaczenie())
+            {
+                using (SqliteCommand komenda = new SqliteCommand("SELECT * FROM MediaItems", polaczenia_tabela))
+                {
+                    using (SqliteDataReader czytnik = komenda.ExecuteReader())
+                    {
+                        while (czytnik.Read())
+                        {
+                            int id = Convert.ToInt32(czytnik["Id"]);
+                            string tytul = Convert.ToString(czytnik["Tytul"])!;
+                            int data_wydania = Convert.ToInt32(czytnik["Data_Wydania"]);
+                            string gatunek = Convert.ToString(czytnik["Gatunek"])!;
+                            string? opis = czytnik["Opis"] == DBNull.Value ? null : Convert.ToString(czytnik["Opis"]);
+                            Format rodzaj = Enum.Parse<Format>(Convert.ToString(czytnik["Rodzaj"])!);
+                            string typ = Convert.ToString(czytnik["Typ"])!;
+
+                            MediaItem przedmiot;
+
+                            if (typ == "Film")
+                            {
+                                string rezyser = Convert.ToString(czytnik["Rezyser"])!;
+                                int czas_trwania = Convert.ToInt32(czytnik["Czas_Trwania"]);
+                                string? studio = czytnik["Studio"] == DBNull.Value ? null : Convert.ToString(czytnik["Studio"]);
+                                przedmiot = new Film(tytul, data_wydania, gatunek, opis, rodzaj, rezyser, czas_trwania, studio);
+                            }
+                            else if (typ == "Gra")
+                            {
+                                string producent = Convert.ToString(czytnik["Producent"])!;
+                                string platforma = Convert.ToString(czytnik["Platforma"])!;
+                                przedmiot = new Gra(tytul, data_wydania, gatunek, opis, rodzaj, producent, platforma);
+                            }
+                            else if (typ == "Muzyka")
+                            {
+                                string wykonawca = Convert.ToString(czytnik["Wykonawca"])!;
+                                int czas_trwania = Convert.ToInt32(czytnik["Czas_Trwania"]);
+                                string? album = czytnik["Album"] == DBNull.Value ? null : Convert.ToString(czytnik["Album"]);
+                                przedmiot = new Muzyka(tytul, data_wydania, gatunek, opis, rodzaj, wykonawca, czas_trwania, album);
+                            }
+                            else
+                            {
+                                throw new InvalidOperationException("Nieznany typ przedmiotu w bazie danych.");
+                            }
+
+                            przedmiot.Ustaw_Id(id);
+                            lista_przedmiotow.Add(przedmiot);
+                        }
+                    }
+                }
+            }
+            return lista_przedmiotow;
+        }
+
+        public List<Znajomy> Pobierz_Znajomych()
+        {
+            List<Znajomy> lista_znajomych = new List<Znajomy>();
+
+            using (SqliteConnection polaczenia_tabela = Otworz_Polaczenie())
+            {
+                using (SqliteCommand komenda = new SqliteCommand(
+                    "SELECT * FROM Znajomi", polaczenia_tabela))
+                {
+                    using (SqliteDataReader czytnik = komenda.ExecuteReader())
+                    {
+                        while (czytnik.Read())
+                        {
+                            int id = Convert.ToInt32(czytnik["Id"]);
+                            string imie = Convert.ToString(czytnik["Imie"])!;
+                            string nazwisko = Convert.ToString(czytnik["Nazwisko"])!;
+
+                            string? telefon = null;
+                            if (czytnik["Telefon"] != DBNull.Value)
+                            {
+                                telefon = Convert.ToString(czytnik["Telefon"]);
+                            }
+                            string? email = null;
+                            if (czytnik["Email"] != DBNull.Value)
+                            {
+                                email = Convert.ToString(czytnik["Email"]);
+                            }
+                            Znajomy znajomy = new Znajomy(imie, nazwisko, telefon, email);
+                            znajomy.Ustaw_Id(id);
+                            lista_znajomych.Add(znajomy);
+                        }
+                    }
+                }
+            }
+            return lista_znajomych;
+        }
+
+
+
+        public List<Recenzja> Pobierz_Recenzje(List<MediaItem> lista_przedmiotow)
+        {
+            List<Recenzja> lista_recenzji = new List<Recenzja>();
+
+            using (SqliteConnection polaczenia_tabela = Otworz_Polaczenie())
+            {
+                using (SqliteCommand komenda = new SqliteCommand(
+                    "SELECT * FROM Recenzje", polaczenia_tabela))
+                {
+                    using (SqliteDataReader czytnik = komenda.ExecuteReader())
+                    {
+                        while (czytnik.Read())
+                        {
+                            int id = Convert.ToInt32(czytnik["Id"]);
+                            string tresc = Convert.ToString(czytnik["Tresc"])!;
+                            DateTime data_wystawienia = DateTime.Parse(Convert.ToString(czytnik["Data_Wystawienia"])!);
+                            int ocena = Convert.ToInt32(czytnik["Ocena"]);
+                            int przedmiot_id = Convert.ToInt32(czytnik["Przedmiot"]);
+
+                            MediaItem? przedmiot = lista_przedmiotow.FirstOrDefault(item => item.Id == przedmiot_id);
+
+                            if (przedmiot == null)
+                            {
+                                throw new InvalidOperationException("Nie znaleziono przedmiotu przypisanego do recenzji.");
+                            }
+
+                            Recenzja recenzja = new Recenzja(ocena, tresc, data_wystawienia, przedmiot);
+                            recenzja.Ustaw_Id(id);
+
+                            lista_recenzji.Add(recenzja);
+                        }
+                    }
+                }
+            }
+
+            return lista_recenzji;
+        }
+
+
+        public List<Wypozyczenie> Pobierz_Wypozyczenia(List<MediaItem> lista_przedmiotow, List<Znajomy> lista_znajomych)
+        {
+            List<Wypozyczenie> lista_wypozyczen = new List<Wypozyczenie>();
+
+            using (SqliteConnection polaczenia_tabela = Otworz_Polaczenie())
+            {
+                using (SqliteCommand komenda = new SqliteCommand(
+                    "SELECT * FROM Wypozyczenia", polaczenia_tabela))
+                {
+                    using (SqliteDataReader czytnik = komenda.ExecuteReader())
+                    {
+                        while (czytnik.Read())
+                        {
+                            int id = Convert.ToInt32(czytnik["Id"]);
+                            int przedmiot_id = Convert.ToInt32(czytnik["Przedmiot"]);
+                            int znajomy_id = Convert.ToInt32(czytnik["Znajomy"]);
+
+                            DateTime data_wypozyczenia = DateTime.Parse(Convert.ToString(czytnik["Data_Wypozyczenia"])!);
+                            DateTime termin_zwrotu = DateTime.Parse(Convert.ToString(czytnik["Termin_Zwrotu"])!);
+
+                            DateTime? data_zwrotu = null;
+
+                            if (czytnik["Data_Zwrotu"] != DBNull.Value)
+                            {
+                                data_zwrotu = DateTime.Parse(Convert.ToString(czytnik["Data_Zwrotu"])!);
+                            }
+
+                            MediaItem? przedmiot = lista_przedmiotow.FirstOrDefault(item => item.Id == przedmiot_id);
+                            Znajomy? znajomy = lista_znajomych.FirstOrDefault(item => item.Id == znajomy_id);
+
+                            if (przedmiot == null || znajomy == null)
+                            {
+                                throw new InvalidOperationException("Nie znaleziono przedmiotu lub znajomego przypisanego do wypożyczenia.");
+                            }
+
+                            Wypozyczenie wypozyczenie = new Wypozyczenie(przedmiot, znajomy, data_wypozyczenia, termin_zwrotu);
+
+                            if (data_zwrotu.HasValue)
+                            {
+                                wypozyczenie.Oznacz_Jako_Zwrocone(data_zwrotu.Value);
+                            }
+
+                            wypozyczenie.Ustaw_Id(id);
+                            lista_wypozyczen.Add(wypozyczenie);
+                        }
+                    }
+                }
+            }
+
+            return lista_wypozyczen;
+        }
+
     }
 }
