@@ -152,8 +152,8 @@ namespace projekt_73294.Services
                 {
                     komenda_dodanie.Parameters.AddWithValue("@Imie", znajomy.Imie);
                     komenda_dodanie.Parameters.AddWithValue("@Nazwisko", znajomy.Nazwisko);
-                    komenda_dodanie.Parameters.AddWithValue("@Telefon", znajomy.Telefon);
-                    komenda_dodanie.Parameters.AddWithValue("@Email", znajomy.Email);
+                    komenda_dodanie.Parameters.AddWithValue("@Telefon", (object?)znajomy.Telefon ?? DBNull.Value);
+                    komenda_dodanie.Parameters.AddWithValue("@Email", (object?)znajomy.Email ?? DBNull.Value);
 
                     komenda_dodanie.ExecuteNonQuery();
                 }

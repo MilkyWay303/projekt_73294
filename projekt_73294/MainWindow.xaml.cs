@@ -14,6 +14,7 @@ using System.Windows.Shapes;
 //using System.Windows.Controls;
 using System.Linq;
 using System.Collections.Generic;
+using System;
 
 namespace projekt_73294
 {
@@ -228,6 +229,86 @@ namespace projekt_73294
                     "Nie można usunąć przedmiotu. Sprawdź, czy nie posiada historii wypożyczeń.");
             }
         }
+
+
+        private void PokazZnajomych_Click(object sender, RoutedEventArgs e)
+        {
+            WidokKolekcji.Visibility = Visibility.Collapsed;
+            WidokZnajomi.Visibility = Visibility.Visible;
+
+            TabelaZnajomych.ItemsSource = _manager.Lista_Znajomych;
+        }
+
+        private void PokazKolekcje_Click(object sender, RoutedEventArgs e)
+        {
+            WidokZnajomi.Visibility = Visibility.Collapsed;
+            WidokKolekcji.Visibility = Visibility.Visible;
+        }
+
+
+        private void DodajZnajomego_Click(object sender, RoutedEventArgs e)
+        {
+            DodajZnajomegoWindow okno = new DodajZnajomegoWindow(_manager);
+            okno.Owner = this;
+
+            if (okno.ShowDialog() == true)
+            {
+                TabelaZnajomych.ItemsSource = null;
+                TabelaZnajomych.ItemsSource = _manager.Lista_Znajomych;
+            }
+        }
+
+
+        private void WyszukiwarkaZnajomych_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            string szukana_fraza = WyszukiwarkaZnajomychTextBox.Text.Trim();
+
+            IEnumerable<Znajomy> wyniki = _manager.Lista_Znajomych;
+
+            if (!string.IsNullOrWhiteSpace(szukana_fraza))
+            {
+                wyniki = wyniki.Where(znajomy =>
+                    znajomy.Imie.Contains(szukana_fraza, StringComparison.OrdinalIgnoreCase) ||
+                    znajomy.Nazwisko.Contains(szukana_fraza, StringComparison.OrdinalIgnoreCase));
+            }
+
+            TabelaZnajomych.ItemsSource = wyniki.ToList();
+        }
+
+
+        private void UsunZnajomego_Click(object sender, RoutedEventArgs e)
+        {
+            if (TabelaZnajomych.SelectedItem is not Znajomy znajomy)
+            {
+                MessageBox.Show("Najpierw wybierz znajomego z tabeli.");
+                return;
+            }
+
+            MessageBoxResult decyzja = MessageBox.Show(
+                $"Czy na pewno chcesz usunąć znajomego: {znajomy.Imie} {znajomy.Nazwisko}?",
+                "Potwierdzenie usunięcia",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+
+            if (decyzja != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            if (_manager.Usun_Znajomego(znajomy))
+            {
+                MessageBox.Show("Znajomy został usunięty.");
+
+                TabelaZnajomych.ItemsSource = null;
+                TabelaZnajomych.ItemsSource = _manager.Lista_Znajomych;
+            }
+            else
+            {
+                MessageBox.Show(
+                    "Nie można usunąć znajomego. Może posiadać historię wypożyczeń.");
+            }
+        }
+
 
 
     }

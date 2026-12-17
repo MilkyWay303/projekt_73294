@@ -192,7 +192,8 @@
                     <Button x:Name="PrzyciskKolekcja"
                             Style="{StaticResource PrzyciskMenu}"
                             Background="#302B50"
-                            Foreground="#B6ACFF">
+                            Foreground="#B6ACFF"
+                            Click="PokazKolekcje_Click">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="▦"
                                        FontSize="18"
@@ -203,7 +204,8 @@
                     </Button>
 
                     <Button x:Name="PrzyciskZnajomi"
-                            Style="{StaticResource PrzyciskMenu}">
+                            Style="{StaticResource PrzyciskMenu}"
+                            Click="PokazZnajomych_Click">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="♙"
                                        FontSize="18"
@@ -212,6 +214,7 @@
                                        VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
+                                 
 
                     <Button x:Name="PrzyciskWypozyczenia"
                             Style="{StaticResource PrzyciskMenu}">
@@ -260,8 +263,9 @@
 
         <!-- GŁÓWNY OBSZAR -->
 
-        <Grid Grid.Column="1"
-              Margin="32,25,32,25">
+        <Grid x:Name="WidokKolekcji"
+                Grid.Column="1"
+                Margin="32,25,32,25">
 
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -269,7 +273,7 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
-
+        
             <!-- NAGŁÓWEK -->
 
             <Grid Grid.Row="0"
@@ -561,6 +565,118 @@
 
 
         </Grid>
+
+        <Grid x:Name="WidokZnajomi"
+      Grid.Column="1"
+      Margin="32,25,32,25"
+      Visibility="Collapsed">
+
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- NAGŁÓWEK -->
+            <StackPanel Grid.Row="0"
+                Margin="0,0,0,25">
+
+                <TextBlock Text="Twoi znajomi"
+                   Foreground="#F1F1F5"
+                   FontSize="27"
+                   FontWeight="Bold"/>
+
+                <TextBlock Text="Zarządzaj osobami, którym pożyczasz swoje przedmioty."
+                   Foreground="#9297A5"
+                   FontSize="13"
+                   Margin="0,7,0,0"/>
+            </StackPanel>
+
+            <!-- WYSZUKIWANIE I DODAWANIE -->
+            <Grid Grid.Row="1"
+          Margin="0,0,0,18">
+
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBox x:Name="WyszukiwarkaZnajomychTextBox"
+                 Grid.Column="0"
+                 Height="40"
+                 Background="#222630"
+                 Foreground="#F1F1F5"
+                 BorderThickness="0"
+                 FontSize="13"
+                 Padding="12,10"
+                 VerticalContentAlignment="Center"
+                 TextChanged="WyszukiwarkaZnajomych_TextChanged"/>
+
+                <Button Grid.Column="1"
+                Content="+  Dodaj znajomego"
+                Style="{StaticResource PrzyciskAkcent}"
+                Margin="10,0,0,0"
+                Click="DodajZnajomego_Click"/>
+            </Grid>
+
+
+
+            <!-- TABELA ZNAJOMYCH -->
+            <Border Grid.Row="2"
+                Background="#191C23"
+                CornerRadius="10"
+                Padding="15">
+
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <DataGrid x:Name="TabelaZnajomych"
+                  Grid.Row="0"
+                  AutoGenerateColumns="False">
+
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ID"
+                                    Binding="{Binding Id}"
+                                    Width="65"/>
+
+                            <DataGridTextColumn Header="IMIĘ"
+                                    Binding="{Binding Imie}"
+                                    Width="*"/>
+
+                            <DataGridTextColumn Header="NAZWISKO"
+                                    Binding="{Binding Nazwisko}"
+                                    Width="*"/>
+
+                            <DataGridTextColumn Header="TELEFON"
+                                    Binding="{Binding Telefon}"
+                                    Width="*"/>
+
+                            <DataGridTextColumn Header="EMAIL"
+                                    Binding="{Binding Email}"
+                                    Width="2*"/>
+                        </DataGrid.Columns>
+
+                    </DataGrid>
+
+                    <Button Grid.Row="1"
+                        Content="Usuń znajomego"
+                        Click="UsunZnajomego_Click"
+                        Background="#8F3D4A"
+                        Foreground="White"
+                        BorderThickness="0"
+                        Padding="12"
+                        Margin="0,12,0,0"
+                        HorizontalAlignment="Right"
+                        Cursor="Hand"/>
+                </Grid>
+            </Border>
+
+
+        </Grid>
+
 
     </Grid>
 
