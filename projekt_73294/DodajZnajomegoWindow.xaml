@@ -8,39 +8,148 @@
         ResizeMode="NoResize"
         Background="#111318">
 
-    <StackPanel Margin="30">
+    <Window.Resources>
 
-        <TextBlock Text="Nowy znajomy"
-                   Foreground="#F1F1F5"
-                   FontSize="24"
-                   FontWeight="Bold"
-                   Margin="0,0,0,25"/>
+        <Style x:Key="PoleTekstowe" TargetType="TextBox">
+            <Setter Property="Background" Value="#222630"/>
+            <Setter Property="Foreground" Value="#F1F1F5"/>
+            <Setter Property="BorderBrush" Value="#343947"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="CaretBrush" Value="#A99BFF"/>
+            <Setter Property="Height" Value="42"/>
+        </Style>
 
-        <TextBlock Text="Imię"
-                   Foreground="#9297A5"/>
-        <TextBox x:Name="ImieTextBox"
-                 Margin="0,7,0,15"
-                 Padding="10"/>
+        <Style x:Key="Etykieta" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#9297A5"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
 
-        <TextBlock Text="Nazwisko"
-                   Foreground="#9297A5"/>
-        <TextBox x:Name="NazwiskoTextBox"
-                 Margin="0,7,0,15"
-                 Padding="10"/>
+        <Style x:Key="CiemnyScrollBar" TargetType="{x:Type ScrollBar}">
+            <Setter Property="Width" Value="8"/>
+            <Setter Property="Background" Value="#191C23"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ScrollBar}">
+                        <Grid Background="{TemplateBinding Background}">
+                            <Track x:Name="PART_Track"
+                                   IsDirectionReversed="True">
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border Background="#6558B8"
+                                                        CornerRadius="4"
+                                                        Margin="1"/>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-        <TextBlock Text="Telefon (opcjonalnie)"
-                   Foreground="#9297A5"/>
-        <TextBox x:Name="TelefonTextBox"
-                 Margin="0,7,0,15"
-                 Padding="10"/>
+        <Style x:Key="Przycisk" TargetType="Button">
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="16,11"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Tlo"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Tlo"
+                                        Property="Opacity" Value="0.82"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Tlo"
+                                        Property="Opacity" Value="0.65"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-        <TextBlock Text="Email (opcjonalnie)"
-                   Foreground="#9297A5"/>
-        <TextBox x:Name="EmailTextBox"
-                 Margin="0,7,0,25"
-                 Padding="10"/>
+    </Window.Resources>
 
-        <Grid>
+    <Grid Margin="30">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,25">
+            <TextBlock Text="Nowy znajomy"
+                       Foreground="#F1F1F5"
+                       FontSize="25"
+                       FontWeight="Bold"/>
+
+            <TextBlock Text="Uzupełnij dane osoby z Twojej listy znajomych."
+                       Foreground="#9297A5"
+                       FontSize="12"
+                       Margin="0,7,0,0"/>
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+
+            <ScrollViewer.Resources>
+                <Style TargetType="{x:Type ScrollBar}"
+                       BasedOn="{StaticResource CiemnyScrollBar}"/>
+            </ScrollViewer.Resources>
+
+            <StackPanel>
+
+                <TextBlock Text="IMIĘ"
+                           Style="{StaticResource Etykieta}"/>
+
+                <TextBox x:Name="ImieTextBox"
+                         Style="{StaticResource PoleTekstowe}"
+                         Margin="0,7,0,17"/>
+
+                <TextBlock Text="NAZWISKO"
+                           Style="{StaticResource Etykieta}"/>
+
+                <TextBox x:Name="NazwiskoTextBox"
+                         Style="{StaticResource PoleTekstowe}"
+                         Margin="0,7,0,17"/>
+
+                <TextBlock Text="TELEFON (OPCJONALNIE)"
+                           Style="{StaticResource Etykieta}"/>
+
+                <TextBox x:Name="TelefonTextBox"
+                         Style="{StaticResource PoleTekstowe}"
+                         Margin="0,7,0,17"/>
+
+                <TextBlock Text="EMAIL (OPCJONALNIE)"
+                           Style="{StaticResource Etykieta}"/>
+
+                <TextBox x:Name="EmailTextBox"
+                         Style="{StaticResource PoleTekstowe}"
+                         Margin="0,7,0,0"/>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <Grid Grid.Row="2" Margin="0,22,0,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="*"/>
@@ -48,16 +157,17 @@
 
             <Button Grid.Column="0"
                     Content="Anuluj"
-                    Click="Anuluj_Click"
+                    Background="#292D39"
+                    Style="{StaticResource Przycisk}"
                     Margin="0,0,5,0"
-                    Padding="10"/>
+                    Click="Anuluj_Click"/>
 
             <Button Grid.Column="1"
                     Content="Dodaj znajomego"
-                    Click="Dodaj_Click"
+                    Background="#7565D9"
+                    Style="{StaticResource Przycisk}"
                     Margin="5,0,0,0"
-                    Padding="10"/>
+                    Click="Dodaj_Click"/>
         </Grid>
-
-    </StackPanel>
+    </Grid>
 </Window>
