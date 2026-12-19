@@ -9,21 +9,94 @@
         Background="#111318">
 
     <Window.Resources>
+
         <Style TargetType="TextBox">
             <Setter Property="Background" Value="#222630"/>
             <Setter Property="Foreground" Value="#F1F1F5"/>
-            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="BorderBrush" Value="#343947"/>
+            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="10"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Height" Value="38"/>
+            <Setter Property="CaretBrush" Value="#A99BFF"/>
         </Style>
 
         <Style TargetType="ComboBox">
             <Setter Property="Background" Value="#222630"/>
             <Setter Property="Foreground" Value="#F1F1F5"/>
-            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="BorderBrush" Value="#343947"/>
+            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Height" Value="38"/>
             <Setter Property="Padding" Value="8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <ToggleButton IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                          Background="{TemplateBinding Background}"
+                                          BorderBrush="{TemplateBinding BorderBrush}"
+                                          BorderThickness="{TemplateBinding BorderThickness}"
+                                          Foreground="{TemplateBinding Foreground}"
+                                          ClickMode="Press">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border Background="{TemplateBinding Background}"
+                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}">
+                                            <TextBlock Text="▾" Foreground="#A7AAB6" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <ContentPresenter IsHitTestVisible="False"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              Margin="10,0,28,0"
+                                              VerticalAlignment="Center"
+                                              HorizontalAlignment="Left"/>
+                            <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False">
+                                <Border Background="#222630" BorderBrush="#343947" BorderThickness="1" MinWidth="{TemplateBinding ActualWidth}">
+                                    <ScrollViewer>
+                                        <StackPanel IsItemsHost="True"/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ComboBoxItem">
+                        <Setter Property="Background" Value="#222630"/>
+                        <Setter Property="Foreground" Value="#F1F1F5"/>
+                        <Setter Property="Padding" Value="10,8"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ComboBoxItem">
+                                    <Border x:Name="Tlo"
+                                            Background="{TemplateBinding Background}"
+                                            Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsHighlighted" Value="True">
+                                            <Setter TargetName="Tlo"
+                                                    Property="Background"
+                                                    Value="#393451"/>
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="Tlo"
+                                                    Property="Background"
+                                                    Value="#493F78"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
         </Style>
 
         <Style TargetType="TextBlock">
@@ -31,6 +104,65 @@
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="Margin" Value="0,12,0,6"/>
         </Style>
+
+        <Style x:Key="CiemnyScrollBar" TargetType="{x:Type ScrollBar}">
+            <Setter Property="Width" Value="8"/>
+            <Setter Property="Background" Value="#191C23"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ScrollBar}">
+                        <Grid Background="{TemplateBinding Background}">
+                            <Track x:Name="PART_Track"
+                                   IsDirectionReversed="True">
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border Background="#6558B8"
+                                                        CornerRadius="4"
+                                                        Margin="1"/>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Przycisk" TargetType="Button">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Tlo"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Tlo"
+                                        Property="Opacity" Value="0.82"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Tlo"
+                                        Property="Opacity" Value="0.65"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
     </Window.Resources>
 
     <Grid Margin="30">
@@ -52,12 +184,18 @@
         </StackPanel>
 
         <ScrollViewer Grid.Row="1"
-                      VerticalScrollBarVisibility="Auto">
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+
+            <ScrollViewer.Resources>
+                <Style TargetType="{x:Type ScrollBar}"
+                       BasedOn="{StaticResource CiemnyScrollBar}"/>
+            </ScrollViewer.Resources>
+
             <StackPanel>
 
                 <TextBlock Text="Rodzaj przedmiotu"/>
                 <ComboBox x:Name="TypComboBox"
-                          Foreground="#222630"
                           SelectedIndex="0"
                           SelectionChanged="TypComboBox_SelectionChanged">
                     <ComboBoxItem Content="Film"/>
@@ -83,7 +221,6 @@
 
                 <TextBlock Text="Format"/>
                 <ComboBox x:Name="FormatComboBox"
-                          Foreground="#222630"
                           SelectedIndex="0">
                     <ComboBoxItem Content="Fizyczne"/>
                     <ComboBoxItem Content="Cyfrowe"/>
@@ -98,8 +235,6 @@
                            FontWeight="SemiBold"
                            Foreground="#F1F1F5"/>
 
-                <!-- FILM -->
-
                 <StackPanel x:Name="PolaFilmu">
                     <TextBlock Text="Reżyser"/>
                     <TextBox x:Name="RezyserTextBox"/>
@@ -110,8 +245,6 @@
                     <TextBlock Text="Studio (opcjonalnie)"/>
                     <TextBox x:Name="StudioTextBox"/>
                 </StackPanel>
-
-                <!-- MUZYKA -->
 
                 <StackPanel x:Name="PolaMuzyki"
                             Visibility="Collapsed">
@@ -124,8 +257,6 @@
                     <TextBlock Text="Album (opcjonalnie)"/>
                     <TextBox x:Name="AlbumTextBox"/>
                 </StackPanel>
-
-                <!-- GRA -->
 
                 <StackPanel x:Name="PolaGry"
                             Visibility="Collapsed">
@@ -148,17 +279,15 @@
                     Width="100"
                     Margin="0,0,10,0"
                     Background="#292D39"
-                    Foreground="White"
-                    BorderThickness="0"
                     Padding="10"
+                    Style="{StaticResource Przycisk}"
                     Click="Anuluj_Click"/>
 
             <Button Content="Dodaj przedmiot"
                     Width="140"
-                    Background="#8B7CFF"
-                    Foreground="White"
-                    BorderThickness="0"
+                    Background="#7565D9"
                     Padding="10"
+                    Style="{StaticResource Przycisk}"
                     Click="Dodaj_Click"/>
 
         </StackPanel>
