@@ -21,6 +21,18 @@ namespace projekt_73294.Models
 
         public Format Rodzaj { get; private set; }
 
+        public string Typ
+        {
+            get
+            {
+                if (this is Film) return "Film";
+                if (this is Gra) return "Gra";
+                if (this is Muzyka) return "Muzyka";
+
+                return "Nieznany";
+            }
+        }
+
         public MediaItem(string tytul, int data_wydania, string gatunek, string? opis, Format rodzaj)
         {
             Tytul = tytul;
