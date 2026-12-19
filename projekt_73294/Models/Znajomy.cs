@@ -16,6 +16,8 @@ namespace projekt_73294.Models
 
         public string? Email { get; set; }
 
+        public int LiczbaAktywnychWypozyczen { get; set; }
+
         public Znajomy(string imie, string nazwisko, string? telefon, string? email)
         {
             Imie = imie;
