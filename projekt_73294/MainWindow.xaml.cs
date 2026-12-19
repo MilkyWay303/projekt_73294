@@ -47,6 +47,12 @@ namespace projekt_73294
             LiczbaFilmow.Text = _kolekcja.Lista_Przedmiotow
                 .Count(item => item is Film).ToString();
 
+            LiczbaGier.Text = _kolekcja.Lista_Przedmiotow
+    .Count(item => item is Gra).ToString();
+
+            LiczbaMuzyki.Text = _kolekcja.Lista_Przedmiotow
+                .Count(item => item is Muzyka).ToString();
+
             LiczbaWypozyczen.Text = _manager.Lista_Wypozyczen
                 .Count(item => !item.Czy_Zwrocone).ToString();
 
@@ -198,20 +204,14 @@ namespace projekt_73294
                 return;
             }
 
-            MessageBoxResult decyzja = MessageBox.Show(
-                $"Czy na pewno chcesz usunąć przedmiot: {przedmiot.Tytul}?",
-                "Potwierdzenie usunięcia",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning);
-
-            if (decyzja != MessageBoxResult.Yes)
+            if (!KomunikatWindow.Potwierdz("Potwierdzenie usunięcia", $"Czy na pewno chcesz usunąć przedmiot: {przedmiot.Tytul}?", czyUsun: true, this))
             {
                 return;
             }
 
             if (_manager.Usun_Przedmiot(przedmiot))
             {
-                MessageBox.Show("Przedmiot został usunięty.");
+                KomunikatWindow.Pokaz("Sukces", "Przedmiot został usunięty.", this);
 
                 PanelSzczegolow.Visibility = Visibility.Collapsed;
                 BrakWyboruText.Visibility = Visibility.Visible;
@@ -225,25 +225,38 @@ namespace projekt_73294
             }
             else
             {
-                MessageBox.Show(
-                    "Nie można usunąć przedmiotu. Sprawdź, czy nie posiada historii wypożyczeń.");
+                KomunikatWindow.Pokaz("Błąd", "Nie można usunąć przedmiotu. Sprawdź, czy nie posiada historii wypożyczeń.", this);
             }
         }
 
+        private void PokazKolekcje_Click(object sender, RoutedEventArgs e)
+        {
+            WidokKolekcji.Visibility = Visibility.Visible;
+            WidokZnajomi.Visibility = Visibility.Collapsed;
+            WidokWypozyczenia.Visibility = Visibility.Collapsed;
+            WidokRecenzje.Visibility = Visibility.Collapsed;
+
+            UstawAktywnyPrzycisk(PrzyciskKolekcja);
+        }
 
         private void PokazZnajomych_Click(object sender, RoutedEventArgs e)
         {
             WidokKolekcji.Visibility = Visibility.Collapsed;
             WidokZnajomi.Visibility = Visibility.Visible;
+            WidokWypozyczenia.Visibility = Visibility.Collapsed;
+            WidokRecenzje.Visibility = Visibility.Collapsed;
+
+            UstawAktywnyPrzycisk(PrzyciskZnajomi);
+
+            foreach (Znajomy znajomy in _manager.Lista_Znajomych)
+            {
+                znajomy.LiczbaAktywnychWypozyczen = _manager.Lista_Wypozyczen
+                    .Count(w => w.Znajomy.Id == znajomy.Id && !w.Czy_Zwrocone);
+            }
 
             TabelaZnajomych.ItemsSource = _manager.Lista_Znajomych;
         }
 
-        private void PokazKolekcje_Click(object sender, RoutedEventArgs e)
-        {
-            WidokZnajomi.Visibility = Visibility.Collapsed;
-            WidokKolekcji.Visibility = Visibility.Visible;
-        }
 
 
         private void DodajZnajomego_Click(object sender, RoutedEventArgs e)
@@ -280,36 +293,178 @@ namespace projekt_73294
         {
             if (TabelaZnajomych.SelectedItem is not Znajomy znajomy)
             {
-                MessageBox.Show("Najpierw wybierz znajomego z tabeli.");
+                KomunikatWindow.Pokaz("Błąd", "Najpierw wybierz znajomego z tabeli.", this);
                 return;
             }
 
-            MessageBoxResult decyzja = MessageBox.Show(
-                $"Czy na pewno chcesz usunąć znajomego: {znajomy.Imie} {znajomy.Nazwisko}?",
-                "Potwierdzenie usunięcia",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning);
-
-            if (decyzja != MessageBoxResult.Yes)
+            if (!KomunikatWindow.Potwierdz("Potwierdzenie usunięcia", $"Czy na pewno chcesz usunąć znajomego: {znajomy.Imie} {znajomy.Nazwisko}?", czyUsun: true, this))
             {
                 return;
             }
+
 
             if (_manager.Usun_Znajomego(znajomy))
             {
-                MessageBox.Show("Znajomy został usunięty.");
+                KomunikatWindow.Pokaz("Sukces", "Znajomy został usunięty.", this);
 
                 TabelaZnajomych.ItemsSource = null;
                 TabelaZnajomych.ItemsSource = _manager.Lista_Znajomych;
             }
             else
             {
-                MessageBox.Show(
-                    "Nie można usunąć znajomego. Może posiadać historię wypożyczeń.");
+                KomunikatWindow.Pokaz("Błąd", "Nie można usunąć znajomego. Może posiadać historię wypożyczeń.", this);
             }
         }
 
+        private void PokazWypozyczenia_Click(object sender, RoutedEventArgs e)
+        {
+            WidokKolekcji.Visibility = Visibility.Collapsed;
+            WidokZnajomi.Visibility = Visibility.Collapsed;
+            WidokWypozyczenia.Visibility = Visibility.Visible;
+            WidokRecenzje.Visibility = Visibility.Collapsed;
 
+            UstawAktywnyPrzycisk(PrzyciskWypozyczenia);
+
+            Odswiez_Wypozyczenia();
+        }
+
+
+        private void DodajWypozyczenie_Click(object sender, RoutedEventArgs e)
+        {
+            DodajWypozyczenieWindow okno = new DodajWypozyczenieWindow(_manager, _kolekcja);
+            okno.Owner = this;
+
+            if (okno.ShowDialog() == true)
+            {
+                Odswiez_Wypozyczenia();
+                LiczbaWypozyczen.Text = _manager.Lista_Wypozyczen
+                    .Count(item => !item.Czy_Zwrocone).ToString();
+
+                KomunikatWindow.Pokaz("Sukces", "Przedmiot został wypożyczony.", this);
+            }
+        }
+
+        private void Odswiez_Wypozyczenia()
+        {
+            TabelaWypozyczen.ItemsSource = null;
+            TabelaWypozyczen.ItemsSource = _manager.Lista_Wypozyczen;
+
+            LiczbaAktywnychWypozyczen.Text = _manager.Lista_Wypozyczen
+                .Count(item => !item.Czy_Zwrocone).ToString();
+        }
+
+        private void ZwrocPrzedmiot_Click(object sender, RoutedEventArgs e)
+        {
+            if (TabelaWypozyczen.SelectedItem is not Wypozyczenie wypozyczenie)
+            {
+                KomunikatWindow.Pokaz("Błąd", "Wybierz wypożyczenie z tabeli.", this);
+                return;
+            }
+
+            if (wypozyczenie.Czy_Zwrocone)
+            {
+                KomunikatWindow.Pokaz("Błąd", "Ten przedmiot został już zwrócony.", this);
+                return;
+            }
+
+            bool wynik = _manager.Zwroc_Przedmiot(wypozyczenie.Przedmiot);
+
+            if (wynik)
+            {
+                Odswiez_Wypozyczenia();
+
+                LiczbaWypozyczen.Text = _manager.Lista_Wypozyczen
+                    .Count(item => !item.Czy_Zwrocone).ToString();
+
+                KomunikatWindow.Pokaz("Sukces", "Przedmiot został zwrócony.", this);
+            }
+            else
+            {
+                KomunikatWindow.Pokaz("Błąd", "Nie udało się zwrócić przedmiotu.");
+            }
+        }
+
+        private void PokazRecenzje_Click(object sender, RoutedEventArgs e)
+        {
+            WidokKolekcji.Visibility = Visibility.Collapsed;
+            WidokZnajomi.Visibility = Visibility.Collapsed;
+            WidokWypozyczenia.Visibility = Visibility.Collapsed;
+            WidokRecenzje.Visibility = Visibility.Visible;
+
+            UstawAktywnyPrzycisk(PrzyciskRecenzje);
+
+            Odswiez_Recenzje();
+        }
+
+        private void Odswiez_Recenzje()
+        {
+            TabelaRecenzji.ItemsSource = null;
+            TabelaRecenzji.ItemsSource = _manager.Lista_Recenzji;
+
+            LiczbaRecenzji.Text = _manager.Lista_Recenzji.Count.ToString();
+        }
+
+        private void DodajRecenzje_Click(object sender, RoutedEventArgs e)
+        {
+            DodajRecenzjeWindow okno = new DodajRecenzjeWindow(_manager, _kolekcja);
+            okno.Owner = this;
+
+            if (okno.ShowDialog() == true)
+            {
+                Odswiez_Recenzje();
+                KomunikatWindow.Pokaz("Sukces", "Recenzja została dodana.", this);
+            }
+        }
+
+        private void UsunRecenzje_Click(object sender, RoutedEventArgs e)
+        {
+            if (TabelaRecenzji.SelectedItem is not Recenzja recenzja)
+            {
+                KomunikatWindow.Pokaz("Błąd", "Najpierw wybierz recenzję z tabeli.", this);
+                return;
+            }
+
+            if (!KomunikatWindow.Potwierdz("Usuwanie", "Czy na pewno chcesz usunąć tą recenzje?", czyUsun: true, this))
+            {
+                return;
+            }
+
+            if (_manager.Usun_Recenzje(recenzja))
+            {
+                Odswiez_Recenzje();
+                KomunikatWindow.Pokaz("Sukces", "Recenzja została usunięta.", this);
+            }
+            else
+            {
+                KomunikatWindow.Pokaz("Błąd", "Nie udało się usunąć recenzji.", this);
+            }
+        }
+
+        private void UstawAktywnyPrzycisk(Button aktywny)
+        {
+            PrzyciskKolekcja.Background = Brushes.Transparent;
+            PrzyciskZnajomi.Background = Brushes.Transparent;
+            PrzyciskWypozyczenia.Background = Brushes.Transparent;
+            PrzyciskRecenzje.Background = Brushes.Transparent;
+
+            PrzyciskKolekcja.Foreground = new SolidColorBrush(
+                (Color)ColorConverter.ConvertFromString("#A7AAB6"));
+
+            PrzyciskZnajomi.Foreground = new SolidColorBrush(
+                (Color)ColorConverter.ConvertFromString("#A7AAB6"));
+
+            PrzyciskWypozyczenia.Foreground = new SolidColorBrush(
+                (Color)ColorConverter.ConvertFromString("#A7AAB6"));
+
+            PrzyciskRecenzje.Foreground = new SolidColorBrush(
+                (Color)ColorConverter.ConvertFromString("#A7AAB6"));
+
+            aktywny.Background = new SolidColorBrush(
+                (Color)ColorConverter.ConvertFromString("#302B50"));
+
+            aktywny.Foreground = new SolidColorBrush(
+                (Color)ColorConverter.ConvertFromString("#B6ACFF"));
+        }
 
     }
 }
