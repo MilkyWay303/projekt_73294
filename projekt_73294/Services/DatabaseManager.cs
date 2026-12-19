@@ -80,7 +80,14 @@ namespace projekt_73294.Services
                         typ = "Film";
                         komenda_dodanie.Parameters.AddWithValue("@Rezyser", film.Rezyser);
                         komenda_dodanie.Parameters.AddWithValue("@Czas_Trwania", film.Czas_Trwania);
-                        komenda_dodanie.Parameters.AddWithValue("@Studio", film.Studio);
+                        if (film.Studio == null)
+                        {
+                            komenda_dodanie.Parameters.AddWithValue("@Studio", DBNull.Value);
+                        }
+                        else
+                        {
+                            komenda_dodanie.Parameters.AddWithValue("@Studio", film.Studio);
+                        }
                         komenda_dodanie.Parameters.AddWithValue("@Producent", DBNull.Value);
                         komenda_dodanie.Parameters.AddWithValue("@Platforma", DBNull.Value);
                         komenda_dodanie.Parameters.AddWithValue("@Wykonawca", DBNull.Value);
@@ -106,7 +113,14 @@ namespace projekt_73294.Services
                         komenda_dodanie.Parameters.AddWithValue("@Producent", DBNull.Value);
                         komenda_dodanie.Parameters.AddWithValue("@Platforma", DBNull.Value);
                         komenda_dodanie.Parameters.AddWithValue("@Wykonawca", muzyka.Wykonawca);
-                        komenda_dodanie.Parameters.AddWithValue("@Album", muzyka.Album);
+                        if (muzyka.Album == null)
+                        {
+                            komenda_dodanie.Parameters.AddWithValue("@Album", DBNull.Value);
+                        }
+                        else
+                        {
+                            komenda_dodanie.Parameters.AddWithValue("@Album", muzyka.Album);
+                        }
                     }
                     else
                     {
