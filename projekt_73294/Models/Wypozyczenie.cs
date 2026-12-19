@@ -46,6 +46,8 @@ namespace projekt_73294.Models
             }
         }
 
+        public string StatusTekst => Czy_Zwrocone ? "Zwrócone" : "Wypożyczone";
+
         internal void Ustaw_Id(int id)
         {
             Id = id;
