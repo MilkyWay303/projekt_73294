@@ -63,13 +63,13 @@ namespace projekt_73294
             if (string.IsNullOrWhiteSpace(tytul) ||
                 string.IsNullOrWhiteSpace(gatunek))
             {
-                MessageBox.Show("Uzupełnij tytuł i gatunek.");
+                KomunikatWindow.Pokaz("Błąd", "Uzupełnij tytuł i gatunek.", this);
                 return;
             }
 
             if (!int.TryParse(RokTextBox.Text, out int rok))
             {
-                MessageBox.Show("Podaj poprawny rok wydania.");
+                KomunikatWindow.Pokaz("Błąd", "Podaj poprawny rok wydania.", this);
                 return;
             }
 
@@ -96,7 +96,7 @@ namespace projekt_73294
                 if (string.IsNullOrWhiteSpace(rezyser) ||
                     !int.TryParse(CzasFilmuTextBox.Text, out int czas))
                 {
-                    MessageBox.Show("Podaj poprawnego reżysera i czas trwania filmu.");
+                    KomunikatWindow.Pokaz("Błąd", "Podaj poprawnego reżysera i czas trwania filmu.", this);
                     return;
                 }
 
@@ -113,7 +113,7 @@ namespace projekt_73294
                 if (string.IsNullOrWhiteSpace(wykonawca) ||
                     !int.TryParse(CzasMuzykiTextBox.Text, out int czas))
                 {
-                    MessageBox.Show("Podaj poprawnego wykonawcę i czas trwania utworu.");
+                    KomunikatWindow.Pokaz("Błąd", "Podaj poprawnego wykonawcę i czas trwania utworu.", this);
                     return;
                 }
 
@@ -130,7 +130,7 @@ namespace projekt_73294
                 if (string.IsNullOrWhiteSpace(producent) ||
                     string.IsNullOrWhiteSpace(platforma))
                 {
-                    MessageBox.Show("Uzupełnij producenta i platformę gry.");
+                    KomunikatWindow.Pokaz("Błąd", "Uzupełnij producenta i platformę gry.", this);
                     return;
                 }
 
@@ -141,13 +141,13 @@ namespace projekt_73294
 
             if (_manager.Dodaj_Przedmiot(przedmiot))
             {
-                MessageBox.Show("Przedmiot został dodany.");
+                KomunikatWindow.Pokaz("Sukces", "Przedmiot został dodany.", this);
                 DialogResult = true;
                 Close();
             }
             else
             {
-                MessageBox.Show("Nie udało się dodać przedmiotu. Możliwy duplikat.");
+                KomunikatWindow.Pokaz("Błąd", "Nie udało się dodać przedmiotu. Możliwy duplikat.", this);
             }
         }
 

@@ -31,7 +31,7 @@ namespace projekt_73294
             if (string.IsNullOrWhiteSpace(imie) ||
                 string.IsNullOrWhiteSpace(nazwisko))
             {
-                MessageBox.Show("Uzupełnij imię i nazwisko.");
+                KomunikatWindow.Pokaz("Błąd", "Uzupełnij imię i nazwisko.", this);
                 return;
             }
 
@@ -39,7 +39,7 @@ namespace projekt_73294
             {
                 if (telefon.Length != 9 || !telefon.All(char.IsDigit))
                 {
-                    MessageBox.Show("Numer telefonu musi zawierać dokładnie 9 cyfr.");
+                    KomunikatWindow.Pokaz("Błąd", "Numer telefonu musi zawierać dokładnie 9 cyfr.", this);
                     return;
                 }
             }
@@ -53,13 +53,13 @@ namespace projekt_73294
 
             if (_manager.Dodaj_Znajomego(znajomy))
             {
-                MessageBox.Show("Znajomy został dodany.");
+                KomunikatWindow.Pokaz("Sukces", "Znajomy został dodany.", this);
                 DialogResult = true;
                 Close();
             }
             else
             {
-                MessageBox.Show("Ten znajomy już istnieje.");
+                KomunikatWindow.Pokaz("Błąd", "Ten znajomy już istnieje.", this);
             }
         }
     }
