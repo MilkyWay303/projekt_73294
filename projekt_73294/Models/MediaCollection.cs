@@ -57,5 +57,11 @@ namespace projekt_73294.Models
         {
             return _lista_przedmiotow.Where(szukana => szukana.GetType() == typ).ToList();
         }
+
+        public void Wyczysc()
+        {
+            _lista_przedmiotow.Clear(); 
+        }
+
     }
 }
