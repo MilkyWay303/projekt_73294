@@ -33,7 +33,7 @@ namespace projekt_73294.Models
 
             if (Data_Wypozyczenia > termin_zwrotu)
             {
-                throw new ArgumentException(nameof(termin_zwrotu), "Termin zwrotu nie może być wcześniej niż data wypożyczenia");
+                throw new ArgumentException("Termin zwrotu nie może być wcześniejszy niż data wypożyczenia.", nameof(termin_zwrotu));
             }
             Termin_Zwrotu = termin_zwrotu;
         }
