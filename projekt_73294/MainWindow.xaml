@@ -13,7 +13,7 @@
 
         <!-- Kolory i style -->
 
-        <Style x:Key="WyśrodkowanyTekst" TargetType="TextBlock">
+        <Style x:Key="WysrodkowanyTekst" TargetType="TextBlock">
             <Setter Property="HorizontalAlignment" Value="Left"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="TextAlignment" Value="Center"/>
@@ -628,32 +628,32 @@ BasedOn="{StaticResource CiemnyScrollBar}"/>
                                 <DataGridTextColumn Header="ID"
                                         Binding="{Binding Id}"
                                         Width="55"
-                                                    ElementStyle="{StaticResource WyśrodkowanyTekst}"/>
+                                                    ElementStyle="{StaticResource WysrodkowanyTekst}"/>
 
                                 <DataGridTextColumn Header="TYTUŁ"
                                         Binding="{Binding Tytul}"
                                         Width="2*"
-                                                    ElementStyle="{StaticResource WyśrodkowanyTekst}"/>
+                                                    ElementStyle="{StaticResource WysrodkowanyTekst}"/>
 
                                 <DataGridTextColumn Header="TYP"
                     Binding="{Binding Typ}"
                     Width="*"
-                                                    ElementStyle="{StaticResource WyśrodkowanyTekst}"/>
+                                                    ElementStyle="{StaticResource WysrodkowanyTekst}"/>
 
                                 <DataGridTextColumn Header="ROK"
                                         Binding="{Binding Data_Wydania}"
                                         Width="75"
-                                                    ElementStyle="{StaticResource WyśrodkowanyTekst}"/>
+                                                    ElementStyle="{StaticResource WysrodkowanyTekst}"/>
 
                                 <DataGridTextColumn Header="GATUNEK"
                                         Binding="{Binding Gatunek}"
                                         Width="*"
-                                                    ElementStyle="{StaticResource WyśrodkowanyTekst}"/>
+                                                    ElementStyle="{StaticResource WysrodkowanyTekst}"/>
 
                                 <DataGridTextColumn Header="FORMAT"
                                         Binding="{Binding Rodzaj}"
                                         Width="*"
-                                                    ElementStyle="{StaticResource WyśrodkowanyTekst}"/>
+                                                    ElementStyle="{StaticResource WysrodkowanyTekst}"/>
                             </DataGrid.Columns>
                         </DataGrid>
                     </Grid>
@@ -739,14 +739,25 @@ BasedOn="{StaticResource CiemnyScrollBar}"/>
                                 <StackPanel x:Name="DodatkoweSzczegoly"/>
 
 
-                                <Button Content="Usuń przedmiot"
-                                Click="UsunPrzedmiot_Click"
-                                Background="#8F3D4A"
-                                Foreground="White"
-                                BorderThickness="0"
-                                Padding="12"
-                                Margin="0,15,0,0"
-                                Cursor="Hand"/>
+                                <StackPanel Orientation="Horizontal"
+            Margin="0,15,0,0">
+                                    <Button Content="Edytuj"
+            Click="EdytujPrzedmiot_Click"
+            Background="#493F78"
+            Foreground="White"
+            BorderThickness="0"
+            Padding="12"
+            Margin="0,0,10,0"
+            Cursor="Hand"/>
+
+                                    <Button Content="Usuń przedmiot"
+            Click="UsunPrzedmiot_Click"
+            Background="#8F3D4A"
+            Foreground="White"
+            BorderThickness="0"
+            Padding="12"
+            Cursor="Hand"/>
+                                </StackPanel>
                             </StackPanel>
                         </StackPanel>
                     </ScrollViewer>
@@ -800,6 +811,7 @@ BasedOn="{StaticResource CiemnyScrollBar}"/>
                  FontSize="13"
                  Padding="12,10"
                  VerticalContentAlignment="Center"
+                 ToolTip="Wpisz imię lub nazwisko znajomego"
                  TextChanged="WyszukiwarkaZnajomych_TextChanged"/>
 
                 <Button Grid.Column="1"
@@ -831,46 +843,56 @@ BasedOn="{StaticResource CiemnyScrollBar}"/>
                             <DataGridTextColumn Header="ID"
                                     Binding="{Binding Id}"
                                     Width="65"
-                                                ElementStyle="{StaticResource WyśrodkowanyTekst}"/>
+                                                ElementStyle="{StaticResource WysrodkowanyTekst}"/>
 
                             <DataGridTextColumn Header="IMIĘ"
                                     Binding="{Binding Imie}"
                                     Width="*"
-                                                ElementStyle="{StaticResource WyśrodkowanyTekst}"/>
+                                                ElementStyle="{StaticResource WysrodkowanyTekst}"/>
 
                             <DataGridTextColumn Header="NAZWISKO"
                                     Binding="{Binding Nazwisko}"
                                     Width="*"
-                                                ElementStyle="{StaticResource WyśrodkowanyTekst}"/>
+                                                ElementStyle="{StaticResource WysrodkowanyTekst}"/>
 
                             <DataGridTextColumn Header="TELEFON"
                                     Binding="{Binding Telefon}"
                                     Width="*"
-                                                ElementStyle="{StaticResource WyśrodkowanyTekst}"/>
+                                                ElementStyle="{StaticResource WysrodkowanyTekst}"/>
 
                             <DataGridTextColumn Header="EMAIL"
                                     Binding="{Binding Email}"
                                     Width="2*"
-                                                ElementStyle="{StaticResource WyśrodkowanyTekst}"/>
+                                                ElementStyle="{StaticResource WysrodkowanyTekst}"/>
 
                             <DataGridTextColumn Header="AKTYWNE WYPOŻYCZENIA"
                     Binding="{Binding LiczbaAktywnychWypozyczen}"
                     Width="*"
-                                                ElementStyle="{StaticResource WyśrodkowanyTekst}"/>
+                                                ElementStyle="{StaticResource WysrodkowanyTekst}"/>
                         </DataGrid.Columns>
 
                     </DataGrid>
+                    <StackPanel Grid.Row="1"
+            Orientation="Horizontal"
+            HorizontalAlignment="Right"
+            Margin="0,12,0,0">
+                        <Button Content="Edytuj"
+            Click="EdytujZnajomego_Click"
+            Background="#493F78"
+            Foreground="White"
+            BorderThickness="0"
+            Padding="12"
+            Margin="0,0,10,0"
+            Cursor="Hand"/>
 
-                    <Button Grid.Row="1"
-                        Content="Usuń znajomego"
-                        Click="UsunZnajomego_Click"
-                        Background="#8F3D4A"
-                        Foreground="White"
-                        BorderThickness="0"
-                        Padding="12"
-                        Margin="0,12,0,0"
-                        HorizontalAlignment="Right"
-                        Cursor="Hand"/>
+                        <Button Content="Usuń znajomego"
+            Click="UsunZnajomego_Click"
+            Background="#8F3D4A"
+            Foreground="White"
+            BorderThickness="0"
+            Padding="12"
+            Cursor="Hand"/>
+                    </StackPanel>
                 </Grid>
             </Border>
 
@@ -950,33 +972,37 @@ BasedOn="{StaticResource CiemnyScrollBar}"/>
                       SelectionMode="Single">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="ID"
-                                Binding="{Binding Id}"
-                                Width="55"
-                                                ElementStyle="{StaticResource WyśrodkowanyTekst}"/>
+                        Binding="{Binding Id}"
+                        Width="55"
+                        ElementStyle="{StaticResource WysrodkowanyTekst}"/>
                             <DataGridTextColumn Header="PRZEDMIOT"
-                                Binding="{Binding Przedmiot.Tytul}"
-                                Width="2"
-                                                ElementStyle="{StaticResource WyśrodkowanyTekst}"/>
-                            <DataGridTextColumn Header="ZNAJOMY"
-                                Binding="{Binding Znajomy.Imie}"
-                                Width="*"
-                                                ElementStyle="{StaticResource WyśrodkowanyTekst}"/>
+                        Binding="{Binding Przedmiot.Tytul}"
+                        Width="2*"
+                        ElementStyle="{StaticResource WysrodkowanyTekst}"/>
+                            <DataGridTextColumn Header="IMIĘ"
+                        Binding="{Binding Znajomy.Imie}"
+                        Width="*"
+                        ElementStyle="{StaticResource WysrodkowanyTekst}"/>
                             <DataGridTextColumn Header="NAZWISKO"
-                                Binding="{Binding Znajomy.Nazwisko}"
-                                Width="*"
-                                                ElementStyle="{StaticResource WyśrodkowanyTekst}"/>
+                        Binding="{Binding Znajomy.Nazwisko}"
+                        Width="*"
+                        ElementStyle="{StaticResource WysrodkowanyTekst}"/>
                             <DataGridTextColumn Header="DATA WYPOŻYCZENIA"
-                                Binding="{Binding Data_Wypozyczenia, StringFormat=dd.MM.yyyy}"
-                                Width="*"
-                                                ElementStyle="{StaticResource WyśrodkowanyTekst}"/>
+                        Binding="{Binding Data_Wypozyczenia, StringFormat=dd.MM.yyyy}"
+                        Width="*"
+                        ElementStyle="{StaticResource WysrodkowanyTekst}"/>
                             <DataGridTextColumn Header="TERMIN ZWROTU"
-                                Binding="{Binding Termin_Zwrotu, StringFormat=dd.MM.yyyy}"
-                                Width="*"
-                                                ElementStyle="{StaticResource WyśrodkowanyTekst}"/>
+                        Binding="{Binding Termin_Zwrotu, StringFormat=dd.MM.yyyy}"
+                        Width="*"
+                        ElementStyle="{StaticResource WysrodkowanyTekst}"/>
+                            <DataGridTextColumn Header="DATA ZWROTU"
+                        Binding="{Binding Data_Zwrotu, StringFormat=dd.MM.yyyy, TargetNullValue='—'}"
+                        Width="*"
+                        ElementStyle="{StaticResource WysrodkowanyTekst}"/>
                             <DataGridTextColumn Header="STATUS"
-                                Binding="{Binding StatusTekst}"
-                                Width="*"
-                                                ElementStyle="{StaticResource WyśrodkowanyTekst}"/>
+                        Binding="{Binding StatusTekst}"
+                        Width="*"
+                        ElementStyle="{StaticResource WysrodkowanyTekst}"/>
                         </DataGrid.Columns>
                     </DataGrid>
 
@@ -1068,40 +1094,51 @@ BasedOn="{StaticResource CiemnyScrollBar}"/>
                             <DataGridTextColumn Header="ID"
                                         Binding="{Binding Id}"
                                         Width="55"
-                                                ElementStyle="{StaticResource WyśrodkowanyTekst}"/>
+                                                ElementStyle="{StaticResource WysrodkowanyTekst}"/>
 
                             <DataGridTextColumn Header="PRZEDMIOT"
                                         Binding="{Binding Przedmiot.Tytul}"
                                         Width="2*"
-                                                ElementStyle="{StaticResource WyśrodkowanyTekst}"/>
+                                                ElementStyle="{StaticResource WysrodkowanyTekst}"/>
 
                             <DataGridTextColumn Header="OCENA"
                                         Binding="{Binding Ocena}"
                                         Width="80"
-                                                ElementStyle="{StaticResource WyśrodkowanyTekst}"/>
+                                                ElementStyle="{StaticResource WysrodkowanyTekst}"/>
 
                             <DataGridTextColumn Header="TREŚĆ"
                                         Binding="{Binding Tresc}"
                                         Width="3*"
-                                                ElementStyle="{StaticResource WyśrodkowanyTekst}"/>
+                                                ElementStyle="{StaticResource WysrodkowanyTekst}"/>
 
                             <DataGridTextColumn Header="DATA"
                                         Binding="{Binding Data_Wystawienia, StringFormat=dd.MM.yyyy}"
                                         Width="*"
-                                                ElementStyle="{StaticResource WyśrodkowanyTekst}"/>
+                                                ElementStyle="{StaticResource WysrodkowanyTekst}"/>
                         </DataGrid.Columns>
                     </DataGrid>
 
-                    <Button Grid.Row="1"
-                        Content="Usuń recenzję"
-                        Click="UsunRecenzje_Click"
-                        Background="#8F3D4A"
-                        Foreground="White"
-                        BorderThickness="0"
-                        Padding="12"
-                        Margin="0,12,0,0"
-                        HorizontalAlignment="Right"
-                        Cursor="Hand"/>
+                    <StackPanel Grid.Row="1"
+            Orientation="Horizontal"
+            HorizontalAlignment="Right"
+            Margin="0,12,0,0">
+                        <Button Content="Edytuj"
+            Click="EdytujRecenzje_Click"
+            Background="#493F78"
+            Foreground="White"
+            BorderThickness="0"
+            Padding="12"
+            Margin="0,0,10,0"
+            Cursor="Hand"/>
+
+                        <Button Content="Usuń recenzję"
+            Click="UsunRecenzje_Click"
+            Background="#8F3D4A"
+            Foreground="White"
+            BorderThickness="0"
+            Padding="12"
+            Cursor="Hand"/>
+                    </StackPanel>
                 </Grid>
             </Border>
         </Grid>
