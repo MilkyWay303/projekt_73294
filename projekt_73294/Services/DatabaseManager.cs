@@ -27,10 +27,18 @@ namespace projekt_73294.Services
         private SqliteConnection Otworz_Polaczenie()
         {
             SqliteConnection otwarcie = Utworz_Polaczenie();
-            otwarcie.Open();
-            SqliteCommand pragma = new SqliteCommand("PRAGMA foreign_keys = ON", otwarcie);
-            pragma.ExecuteNonQuery();
-            return otwarcie;
+            try
+            {
+                otwarcie.Open();
+                using var pragma = new SqliteCommand("PRAGMA foreign_keys = ON", otwarcie);
+                pragma.ExecuteNonQuery();
+                return otwarcie;
+            }
+            catch
+            {
+                otwarcie.Dispose();
+                throw;
+            }
         }
 
 
@@ -38,19 +46,19 @@ namespace projekt_73294.Services
         {
             using (SqliteConnection polaczenia_tabela = Otworz_Polaczenie())
             {
-                SqliteCommand komenda_media = new SqliteCommand(
+                using var komenda_media = new SqliteCommand(
                     "CREATE TABLE IF NOT EXISTS MediaItems (Id INTEGER PRIMARY KEY AUTOINCREMENT, Tytul TEXT NOT NULL, Data_Wydania INTEGER NOT NULL, Gatunek TEXT NOT NULL, Opis TEXT, Rodzaj TEXT NOT NULL, Typ TEXT NOT NULL, Rezyser TEXT, Czas_Trwania INTEGER, Studio TEXT, Producent TEXT, Platforma TEXT, Wykonawca TEXT, Album TEXT)", polaczenia_tabela);
                 komenda_media.ExecuteNonQuery();
 
-                SqliteCommand komenda_znajomi = new SqliteCommand(
+                using var komenda_znajomi = new SqliteCommand(
                     "CREATE TABLE IF NOT EXISTS Znajomi (Id INTEGER PRIMARY KEY AUTOINCREMENT, Imie TEXT NOT NULL, Nazwisko TEXT NOT NULL, Telefon TEXT, Email TEXT)", polaczenia_tabela);
                 komenda_znajomi.ExecuteNonQuery();
 
-                SqliteCommand komenda_recenzje = new SqliteCommand(
-                    "CREATE TABLE IF NOT EXISTS Recenzje (Id INTEGER PRIMARY KEY AUTOINCREMENT, Tresc TEXT, Data_Wystawienia TEXT, Ocena INTEGER, Przedmiot INTEGER NOT NULL REFERENCES MediaItems(Id))", polaczenia_tabela);
+                using var komenda_recenzje = new SqliteCommand(
+                    "CREATE TABLE IF NOT EXISTS Recenzje (Id INTEGER PRIMARY KEY AUTOINCREMENT, Tresc TEXT, Data_Wystawienia TEXT NOT NULL, Ocena INTEGER NOT NULL, Przedmiot INTEGER NOT NULL REFERENCES MediaItems(Id))", polaczenia_tabela);
                 komenda_recenzje.ExecuteNonQuery();
 
-                SqliteCommand komenda_wypozyczenia = new SqliteCommand(
+                using var komenda_wypozyczenia = new SqliteCommand(
                     "CREATE TABLE IF NOT EXISTS Wypozyczenia (Id INTEGER PRIMARY KEY AUTOINCREMENT, Przedmiot INTEGER NOT NULL REFERENCES MediaItems(Id), Znajomy INTEGER NOT NULL REFERENCES Znajomi(Id), Data_Wypozyczenia TEXT NOT NULL, Termin_Zwrotu TEXT NOT NULL, Data_Zwrotu TEXT NULL)", polaczenia_tabela);
                 komenda_wypozyczenia.ExecuteNonQuery();
             }
@@ -206,7 +214,7 @@ namespace projekt_73294.Services
             {
                 using (SqliteCommand komenda_dodanie = new SqliteCommand("INSERT INTO Recenzje (Tresc, Data_Wystawienia, Ocena, Przedmiot) VALUES (@Tresc, @Data_Wystawienia, @Ocena, @Przedmiot)", polaczenia_tabela))
                 {
-                    komenda_dodanie.Parameters.AddWithValue("@Tresc", recenzja.Tresc);
+                    komenda_dodanie.Parameters.AddWithValue("@Tresc", (object?)recenzja.Tresc ?? DBNull.Value);
                     komenda_dodanie.Parameters.AddWithValue("@Data_Wystawienia", recenzja.Data_Wystawienia.ToString("O"));
                     komenda_dodanie.Parameters.AddWithValue("@Ocena", recenzja.Ocena);
                     komenda_dodanie.Parameters.AddWithValue("@Przedmiot", recenzja.Przedmiot.Id);
@@ -407,7 +415,7 @@ namespace projekt_73294.Services
                         while (czytnik.Read())
                         {
                             int id = Convert.ToInt32(czytnik["Id"]);
-                            string tresc = Convert.ToString(czytnik["Tresc"])!;
+                            string? tresc = czytnik["Tresc"] == DBNull.Value ? null : Convert.ToString(czytnik["Tresc"]);
                             DateTime data_wystawienia = DateTime.Parse(Convert.ToString(czytnik["Data_Wystawienia"])!);
                             int ocena = Convert.ToInt32(czytnik["Ocena"]);
                             int przedmiot_id = Convert.ToInt32(czytnik["Przedmiot"]);
@@ -484,5 +492,106 @@ namespace projekt_73294.Services
             return lista_wypozyczen;
         }
 
+        public bool Aktualizuj_Przedmiot(MediaItem przedmiot)
+        {
+            using (SqliteConnection polaczenia_tabela = Otworz_Polaczenie())
+            {
+                using (SqliteCommand komenda = new SqliteCommand(
+                    "UPDATE MediaItems SET Tytul = @Tytul, Data_Wydania = @Data_Wydania, Gatunek = @Gatunek, Opis = @Opis, Rodzaj = @Rodzaj, Typ = @Typ, Rezyser = @Rezyser, Czas_Trwania = @Czas_Trwania, Studio = @Studio, Producent = @Producent, Platforma = @Platforma, Wykonawca = @Wykonawca, Album = @Album WHERE Id = @Id",
+                    polaczenia_tabela))
+                {
+                    komenda.Parameters.AddWithValue("@Id", przedmiot.Id);
+                    komenda.Parameters.AddWithValue("@Tytul", przedmiot.Tytul);
+                    komenda.Parameters.AddWithValue("@Data_Wydania", przedmiot.Data_Wydania);
+                    komenda.Parameters.AddWithValue("@Gatunek", przedmiot.Gatunek);
+                    komenda.Parameters.AddWithValue("@Opis", (object?)przedmiot.Opis ?? DBNull.Value);
+                    komenda.Parameters.AddWithValue("@Rodzaj", przedmiot.Rodzaj.ToString());
+
+                    string typ;
+                    if (przedmiot is Film film)
+                    {
+                        typ = "Film";
+                        komenda.Parameters.AddWithValue("@Rezyser", film.Rezyser);
+                        komenda.Parameters.AddWithValue("@Czas_Trwania", film.Czas_Trwania);
+                        komenda.Parameters.AddWithValue("@Studio", (object?)film.Studio ?? DBNull.Value);
+                        komenda.Parameters.AddWithValue("@Producent", DBNull.Value);
+                        komenda.Parameters.AddWithValue("@Platforma", DBNull.Value);
+                        komenda.Parameters.AddWithValue("@Wykonawca", DBNull.Value);
+                        komenda.Parameters.AddWithValue("@Album", DBNull.Value);
+                    }
+                    else if (przedmiot is Gra gra)
+                    {
+                        typ = "Gra";
+                        komenda.Parameters.AddWithValue("@Rezyser", DBNull.Value);
+                        komenda.Parameters.AddWithValue("@Czas_Trwania", DBNull.Value);
+                        komenda.Parameters.AddWithValue("@Studio", DBNull.Value);
+                        komenda.Parameters.AddWithValue("@Producent", gra.Producent);
+                        komenda.Parameters.AddWithValue("@Platforma", gra.Platforma);
+                        komenda.Parameters.AddWithValue("@Wykonawca", DBNull.Value);
+                        komenda.Parameters.AddWithValue("@Album", DBNull.Value);
+                    }
+                    else if (przedmiot is Muzyka muzyka)
+                    {
+                        typ = "Muzyka";
+                        komenda.Parameters.AddWithValue("@Rezyser", DBNull.Value);
+                        komenda.Parameters.AddWithValue("@Czas_Trwania", muzyka.Czas_Trwania);
+                        komenda.Parameters.AddWithValue("@Studio", DBNull.Value);
+                        komenda.Parameters.AddWithValue("@Producent", DBNull.Value);
+                        komenda.Parameters.AddWithValue("@Platforma", DBNull.Value);
+                        komenda.Parameters.AddWithValue("@Wykonawca", muzyka.Wykonawca);
+                        komenda.Parameters.AddWithValue("@Album", (object?)muzyka.Album ?? DBNull.Value);
+                    }
+                    else
+                    {
+                        throw new ArgumentException("Wystąpił Błąd");
+                    }
+
+                    komenda.Parameters.AddWithValue("@Typ", typ);
+
+                    int wynik = komenda.ExecuteNonQuery();
+                    return wynik > 0;
+                }
+            }
+        }
+
+        public bool Aktualizuj_Znajomego(Znajomy znajomy)
+        {
+            using (SqliteConnection polaczenia_tabela = Otworz_Polaczenie())
+            {
+                using (SqliteCommand komenda = new SqliteCommand(
+                    "UPDATE Znajomi SET Imie = @Imie, Nazwisko = @Nazwisko, Telefon = @Telefon, Email = @Email WHERE Id = @Id",
+                    polaczenia_tabela))
+                {
+                    komenda.Parameters.AddWithValue("@Id", znajomy.Id);
+                    komenda.Parameters.AddWithValue("@Imie", znajomy.Imie);
+                    komenda.Parameters.AddWithValue("@Nazwisko", znajomy.Nazwisko);
+                    komenda.Parameters.AddWithValue("@Telefon", (object?)znajomy.Telefon ?? DBNull.Value);
+                    komenda.Parameters.AddWithValue("@Email", (object?)znajomy.Email ?? DBNull.Value);
+
+                    int wynik = komenda.ExecuteNonQuery();
+                    return wynik > 0;
+                }
+            }
+        }
+
+        public bool Aktualizuj_Recenzje(Recenzja recenzja)
+        {
+            using (SqliteConnection polaczenia_tabela = Otworz_Polaczenie())
+            {
+                using (SqliteCommand komenda = new SqliteCommand(
+                    "UPDATE Recenzje SET Tresc = @Tresc, Data_Wystawienia = @Data_Wystawienia, Ocena = @Ocena, Przedmiot = @Przedmiot WHERE Id = @Id",
+                    polaczenia_tabela))
+                {
+                    komenda.Parameters.AddWithValue("@Id", recenzja.Id);
+                    komenda.Parameters.AddWithValue("@Tresc", (object?)recenzja.Tresc ?? DBNull.Value);
+                    komenda.Parameters.AddWithValue("@Data_Wystawienia", recenzja.Data_Wystawienia.ToString("O"));
+                    komenda.Parameters.AddWithValue("@Ocena", recenzja.Ocena);
+                    komenda.Parameters.AddWithValue("@Przedmiot", recenzja.Przedmiot.Id);
+
+                    int wynik = komenda.ExecuteNonQuery();
+                    return wynik > 0;
+                }
+            }
+        }
     }
 }
