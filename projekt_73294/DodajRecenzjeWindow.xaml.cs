@@ -12,6 +12,8 @@ namespace projekt_73294
         private readonly MediaManagerService _manager;
         private readonly MediaCollection _kolekcja;
 
+        private Recenzja? _edytowanaRecenzja;
+
         public DodajRecenzjeWindow(MediaManagerService manager, MediaCollection kolekcja)
         {
             InitializeComponent();
@@ -22,6 +24,16 @@ namespace projekt_73294
             PrzedmiotComboBox.ItemsSource = _kolekcja.Lista_Przedmiotow;
         }
 
+        public DodajRecenzjeWindow(MediaManagerService manager, MediaCollection kolekcja,Recenzja recenzja) : this(manager, kolekcja)
+        {
+            _edytowanaRecenzja = recenzja;
+            Title = "Edytuj recenzję";
+
+            PrzedmiotComboBox.SelectedItem = recenzja.Przedmiot;
+            OcenaComboBox.SelectedIndex = recenzja.Ocena - 1;
+            TrescTextBox.Text = recenzja.Tresc;
+        }
+
         private void Dodaj_Click(object sender, RoutedEventArgs e)
         {
             if (PrzedmiotComboBox.SelectedItem is not MediaItem przedmiot)
@@ -30,42 +42,60 @@ namespace projekt_73294
                 return;
             }
 
-            if (OcenaComboBox.SelectedItem is not ComboBoxItem wybrana_ocena)
+            if (OcenaComboBox.SelectedItem is not ComboBoxItem wybrana_ocena ||
+                !int.TryParse(wybrana_ocena.Content?.ToString(), out int ocena))
             {
-                KomunikatWindow.Pokaz("Błąd", "Wybierz ocenę.", this);
+                KomunikatWindow.Pokaz("Błąd", "Wybierz poprawną ocenę.", this);
                 return;
             }
 
             string tresc = TrescTextBox.Text.Trim();
-
             if (string.IsNullOrWhiteSpace(tresc))
             {
                 KomunikatWindow.Pokaz("Błąd", "Wpisz treść recenzji.", this);
                 return;
             }
 
-            int ocena = int.Parse(wybrana_ocena.Content.ToString() ?? "0");
-
-            Recenzja recenzja = new Recenzja(
-                ocena,
-                tresc,
-                DateTime.Now,
-                przedmiot);
-
-            if (_manager.Dodaj_Recenzje(recenzja))
+            if (_edytowanaRecenzja != null)
             {
-                DialogResult = true;
-                Close();
+                int staraOcena = _edytowanaRecenzja.Ocena;
+                var staraTresc = _edytowanaRecenzja.Tresc;
+
+                _edytowanaRecenzja.Ocena = ocena;
+                _edytowanaRecenzja.Tresc = tresc;
+
+                if (_manager.Edytuj_Recenzje(_edytowanaRecenzja))
+                {
+                    KomunikatWindow.Pokaz("Sukces", "Recenzja została zaktualizowana.", this);
+                    DialogResult = true;
+                    Close();
+                }
+                else
+                {
+                    _edytowanaRecenzja.Ocena = staraOcena;
+                    _edytowanaRecenzja.Tresc = staraTresc;
+
+                    KomunikatWindow.Pokaz("Błąd", "Nie udało się zapisać zmian w bazie danych.", this);
+                }
             }
             else
             {
-                KomunikatWindow.Pokaz("Błąd", "Nie udało się dodać recenzji.", this);
+                Recenzja nowa = new Recenzja(ocena, tresc, DateTime.Now, przedmiot);
+                if (_manager.Dodaj_Recenzje(nowa))
+                {
+                    KomunikatWindow.Pokaz("Sukces", "Recenzja została dodana.", this);
+                    DialogResult = true;
+                    Close();
+                }
+                else
+                {
+                    KomunikatWindow.Pokaz("Błąd", "Nie udało się dodać recenzji.", this);
+                }
             }
         }
 
         private void Anuluj_Click(object sender, RoutedEventArgs e)
         {
-            DialogResult = false;
             Close();
         }
     }

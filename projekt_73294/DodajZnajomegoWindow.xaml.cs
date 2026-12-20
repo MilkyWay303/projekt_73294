@@ -10,10 +10,23 @@ namespace projekt_73294
     {
         private readonly MediaManagerService _manager;
 
+        private Znajomy? _edytowanyZnajomy;
+
         public DodajZnajomegoWindow(MediaManagerService manager)
         {
             InitializeComponent();
             _manager = manager;
+        }
+
+        public DodajZnajomegoWindow(MediaManagerService manager, Znajomy znajomy) : this(manager)
+        {
+            _edytowanyZnajomy = znajomy;
+            Title = "Edytuj znajomego";
+
+            ImieTextBox.Text = znajomy.Imie;
+            NazwiskoTextBox.Text = znajomy.Nazwisko;
+            TelefonTextBox.Text = znajomy.Telefon;
+            EmailTextBox.Text = znajomy.Email;
         }
 
         private void Anuluj_Click(object sender, RoutedEventArgs e)
@@ -44,22 +57,53 @@ namespace projekt_73294
                 }
             }
 
-            Znajomy znajomy = new Znajomy(
-                imie,
-                nazwisko,
-                string.IsNullOrWhiteSpace(telefon) ? null : telefon,
-                string.IsNullOrWhiteSpace(email) ? null : email
-            );
-
-            if (_manager.Dodaj_Znajomego(znajomy))
+            if (_edytowanyZnajomy != null)
             {
-                KomunikatWindow.Pokaz("Sukces", "Znajomy został dodany.", this);
-                DialogResult = true;
-                Close();
+                string stareImie = _edytowanyZnajomy.Imie;
+                string stareNazwisko = _edytowanyZnajomy.Nazwisko;
+                string? staryTelefon = _edytowanyZnajomy.Telefon;
+                string? staryEmail = _edytowanyZnajomy.Email;
+
+                _edytowanyZnajomy.Imie = imie;
+                _edytowanyZnajomy.Nazwisko = nazwisko;
+                _edytowanyZnajomy.Telefon = string.IsNullOrWhiteSpace(telefon) ? null : telefon;
+                _edytowanyZnajomy.Email = string.IsNullOrWhiteSpace(email) ? null : email;
+
+                if (_manager.Edytuj_Znajomego(_edytowanyZnajomy))
+                {
+                    KomunikatWindow.Pokaz("Sukces", "Dane znajomego zostały zaktualizowane.", this);
+                    DialogResult = true;
+                    Close();
+                }
+                else
+                {
+                    _edytowanyZnajomy.Imie = stareImie;
+                    _edytowanyZnajomy.Nazwisko = stareNazwisko;
+                    _edytowanyZnajomy.Telefon = staryTelefon;
+                    _edytowanyZnajomy.Email = staryEmail;
+
+                    KomunikatWindow.Pokaz("Błąd", "Nie udało się zapisać zmian w bazie danych.", this);
+                }
             }
             else
             {
-                KomunikatWindow.Pokaz("Błąd", "Ten znajomy już istnieje.", this);
+                Znajomy znajomy = new Znajomy(
+                    imie,
+                    nazwisko,
+                    string.IsNullOrWhiteSpace(telefon) ? null : telefon,
+                    string.IsNullOrWhiteSpace(email) ? null : email
+                );
+
+                if (_manager.Dodaj_Znajomego(znajomy))
+                {
+                    KomunikatWindow.Pokaz("Sukces", "Znajomy został dodany.", this);
+                    DialogResult = true;
+                    Close();
+                }
+                else
+                {
+                    KomunikatWindow.Pokaz("Błąd", "Ten znajomy już istnieje.", this);
+                }
             }
         }
     }
