@@ -1,20 +1,11 @@
 ﻿using projekt_73294.Models;
 using projekt_73294.Services;
-using System.Diagnostics;
-using System.Text;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
-//using System.Windows.Controls;
-using System.Linq;
-using System.Collections.Generic;
-using System;
 
 namespace projekt_73294
 {
@@ -27,38 +18,51 @@ namespace projekt_73294
         private readonly MediaCollection _kolekcja;
         private readonly MediaManagerService _manager;
 
+
+
         public MainWindow()
         {
-
             InitializeComponent();
 
             _baza = new DatabaseManager();
-            _baza.Utworz_Tabele();
-
             _kolekcja = new MediaCollection();
             _manager = new MediaManagerService(_kolekcja, _baza);
 
-            _manager.Wczytaj_Dane();
+            try
+            {
+                _baza.Utworz_Tabele();
+                _manager.Wczytaj_Dane();
+            }
+            catch (Exception ex)
+            {
+                KomunikatWindow.Pokaz(
+                    "Błąd uruchamiania",
+                    $"Nie udało się wczytać bazy danych.\n\nSzczegóły: {ex.Message}");
+                Application.Current.Shutdown();
+                return;
+            }
 
             TabelaKolekcji.ItemsSource = _kolekcja.Lista_Przedmiotow;
 
+            Odswiez_Statystyki();
+            UstawAktywnyPrzycisk(PrzyciskKolekcja);
+        }
+
+        private void Odswiez_Statystyki()
+        {
             LiczbaPrzedmiotow.Text = _kolekcja.Lista_Przedmiotow.Count.ToString();
 
             LiczbaFilmow.Text = _kolekcja.Lista_Przedmiotow
                 .Count(item => item is Film).ToString();
 
             LiczbaGier.Text = _kolekcja.Lista_Przedmiotow
-    .Count(item => item is Gra).ToString();
+                .Count(item => item is Gra).ToString();
 
             LiczbaMuzyki.Text = _kolekcja.Lista_Przedmiotow
                 .Count(item => item is Muzyka).ToString();
 
             LiczbaWypozyczen.Text = _manager.Lista_Wypozyczen
                 .Count(item => !item.Czy_Zwrocone).ToString();
-
-
-
-
         }
 
         private void PrzyciskDodaj_Click(object sender, RoutedEventArgs e)
@@ -70,11 +74,7 @@ namespace projekt_73294
             {
                 TabelaKolekcji.ItemsSource = null;
                 Filtruj_Kolekcje();
-
-                LiczbaPrzedmiotow.Text = _kolekcja.Lista_Przedmiotow.Count.ToString();
-
-                LiczbaFilmow.Text = _kolekcja.Lista_Przedmiotow
-                    .Count(item => item is Film).ToString();
+                Odswiez_Statystyki();
             }
         }
 
@@ -88,8 +88,7 @@ namespace projekt_73294
             }
 
             string szukany_tytul = WyszukiwarkaTextBox.Text.Trim();
-
-            string? wybrany_typ = ((ComboBoxItem)FiltrTypuComboBox.SelectedItem).Content.ToString();
+            string? wybrany_typ = ((ComboBoxItem)FiltrTypuComboBox.SelectedItem).Content?.ToString();
 
             IEnumerable<MediaItem> wyniki = _kolekcja.Lista_Przedmiotow;
 
@@ -99,17 +98,9 @@ namespace projekt_73294
                     item.Tytul.Contains(szukany_tytul, StringComparison.OrdinalIgnoreCase));
             }
 
-            if (wybrany_typ == "Film")
+            if (!string.IsNullOrWhiteSpace(wybrany_typ) && wybrany_typ != "Wszystkie typy")
             {
-                wyniki = wyniki.Where(item => item is Film);
-            }
-            else if (wybrany_typ == "Muzyka")
-            {
-                wyniki = wyniki.Where(item => item is Muzyka);
-            }
-            else if (wybrany_typ == "Gra")
-            {
-                wyniki = wyniki.Where(item => item is Gra);
+                wyniki = wyniki.Where(item => item.Typ == wybrany_typ);
             }
 
             TabelaKolekcji.ItemsSource = wyniki.ToList();
@@ -175,22 +166,9 @@ namespace projekt_73294
                 DodatkoweSzczegoly.Children.Add(tekst);
             }
 
-            if (przedmiot is Film film)
+            foreach (KeyValuePair<string, string> szczegol in przedmiot.Pobierz_Szczegoly())
             {
-                Dodaj_Szczegol("REŻYSER", film.Rezyser);
-                Dodaj_Szczegol("CZAS TRWANIA", film.Czas_Trwania + " min");
-                Dodaj_Szczegol("STUDIO", film.Studio ?? "Brak danych");
-            }
-            else if (przedmiot is Muzyka muzyka)
-            {
-                Dodaj_Szczegol("WYKONAWCA", muzyka.Wykonawca);
-                Dodaj_Szczegol("CZAS TRWANIA", muzyka.Czas_Trwania + " sek.");
-                Dodaj_Szczegol("ALBUM", muzyka.Album ?? "Brak danych");
-            }
-            else if (przedmiot is Gra gra)
-            {
-                Dodaj_Szczegol("PRODUCENT", gra.Producent);
-                Dodaj_Szczegol("PLATFORMA", gra.Platforma);
+                Dodaj_Szczegol(szczegol.Key, szczegol.Value);
             }
 
 
@@ -217,15 +195,11 @@ namespace projekt_73294
                 BrakWyboruText.Visibility = Visibility.Visible;
 
                 Filtruj_Kolekcje();
-
-                LiczbaPrzedmiotow.Text = _kolekcja.Lista_Przedmiotow.Count.ToString();
-
-                LiczbaFilmow.Text = _kolekcja.Lista_Przedmiotow
-                    .Count(item => item is Film).ToString();
+                Odswiez_Statystyki();
             }
             else
             {
-                KomunikatWindow.Pokaz("Błąd", "Nie można usunąć przedmiotu. Sprawdź, czy nie posiada historii wypożyczeń.", this);
+                KomunikatWindow.Pokaz("Błąd", "Nie można usunąć przedmiotu. Sprawdź, czy nie posiada recenzji lub historii wypożyczeń.", this);
             }
         }
 
@@ -247,6 +221,14 @@ namespace projekt_73294
             WidokRecenzje.Visibility = Visibility.Collapsed;
 
             UstawAktywnyPrzycisk(PrzyciskZnajomi);
+            Filtruj_Znajomych();
+        }
+        private void Filtruj_Znajomych()
+        {
+            if (_manager == null)
+            {
+                return;
+            }
 
             foreach (Znajomy znajomy in _manager.Lista_Znajomych)
             {
@@ -254,26 +236,6 @@ namespace projekt_73294
                     .Count(w => w.Znajomy.Id == znajomy.Id && !w.Czy_Zwrocone);
             }
 
-            TabelaZnajomych.ItemsSource = _manager.Lista_Znajomych;
-        }
-
-
-
-        private void DodajZnajomego_Click(object sender, RoutedEventArgs e)
-        {
-            DodajZnajomegoWindow okno = new DodajZnajomegoWindow(_manager);
-            okno.Owner = this;
-
-            if (okno.ShowDialog() == true)
-            {
-                TabelaZnajomych.ItemsSource = null;
-                TabelaZnajomych.ItemsSource = _manager.Lista_Znajomych;
-            }
-        }
-
-
-        private void WyszukiwarkaZnajomych_TextChanged(object sender, TextChangedEventArgs e)
-        {
             string szukana_fraza = WyszukiwarkaZnajomychTextBox.Text.Trim();
 
             IEnumerable<Znajomy> wyniki = _manager.Lista_Znajomych;
@@ -286,6 +248,23 @@ namespace projekt_73294
             }
 
             TabelaZnajomych.ItemsSource = wyniki.ToList();
+        }
+
+        private void DodajZnajomego_Click(object sender, RoutedEventArgs e)
+        {
+            DodajZnajomegoWindow okno = new DodajZnajomegoWindow(_manager);
+            okno.Owner = this;
+
+            if (okno.ShowDialog() == true)
+            {
+                Filtruj_Znajomych();
+            }
+        }
+
+
+        private void WyszukiwarkaZnajomych_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            Filtruj_Znajomych();
         }
 
 
@@ -302,13 +281,10 @@ namespace projekt_73294
                 return;
             }
 
-
             if (_manager.Usun_Znajomego(znajomy))
             {
                 KomunikatWindow.Pokaz("Sukces", "Znajomy został usunięty.", this);
-
-                TabelaZnajomych.ItemsSource = null;
-                TabelaZnajomych.ItemsSource = _manager.Lista_Znajomych;
+                Filtruj_Znajomych();
             }
             else
             {
@@ -337,8 +313,7 @@ namespace projekt_73294
             if (okno.ShowDialog() == true)
             {
                 Odswiez_Wypozyczenia();
-                LiczbaWypozyczen.Text = _manager.Lista_Wypozyczen
-                    .Count(item => !item.Czy_Zwrocone).ToString();
+                Odswiez_Statystyki();
 
                 KomunikatWindow.Pokaz("Sukces", "Przedmiot został wypożyczony.", this);
             }
@@ -372,15 +347,13 @@ namespace projekt_73294
             if (wynik)
             {
                 Odswiez_Wypozyczenia();
-
-                LiczbaWypozyczen.Text = _manager.Lista_Wypozyczen
-                    .Count(item => !item.Czy_Zwrocone).ToString();
+                Odswiez_Statystyki();
 
                 KomunikatWindow.Pokaz("Sukces", "Przedmiot został zwrócony.", this);
             }
             else
             {
-                KomunikatWindow.Pokaz("Błąd", "Nie udało się zwrócić przedmiotu.");
+                KomunikatWindow.Pokaz("Błąd", "Nie udało się zwrócić przedmiotu.", this);
             }
         }
 
@@ -412,7 +385,6 @@ namespace projekt_73294
             if (okno.ShowDialog() == true)
             {
                 Odswiez_Recenzje();
-                KomunikatWindow.Pokaz("Sukces", "Recenzja została dodana.", this);
             }
         }
 
@@ -424,7 +396,7 @@ namespace projekt_73294
                 return;
             }
 
-            if (!KomunikatWindow.Potwierdz("Usuwanie", "Czy na pewno chcesz usunąć tą recenzje?", czyUsun: true, this))
+            if (!KomunikatWindow.Potwierdz("Usuwanie", "Czy na pewno chcesz usunąć tę recenzję?", czyUsun: true, this))
             {
                 return;
             }
@@ -466,5 +438,51 @@ namespace projekt_73294
                 (Color)ColorConverter.ConvertFromString("#B6ACFF"));
         }
 
+        private void EdytujPrzedmiot_Click(object sender, RoutedEventArgs e)
+        {
+            if (TabelaKolekcji.SelectedItem is not MediaItem przedmiot)
+            {
+                KomunikatWindow.Pokaz("Błąd", "Najpierw wybierz przedmiot z tabeli.", this);
+                return;
+            }
+
+            var okno = new DodajPrzedmiotWindow(_manager, przedmiot) { Owner = this };
+            if (okno.ShowDialog() == true)
+            {
+                Filtruj_Kolekcje();
+                Odswiez_Statystyki();
+                TabelaKolekcji.SelectedItem = przedmiot;
+            }
+        }
+
+        private void EdytujZnajomego_Click(object sender, RoutedEventArgs e)
+        {
+            if (TabelaZnajomych.SelectedItem is not Znajomy znajomy)
+            {
+                KomunikatWindow.Pokaz("Błąd", "Najpierw wybierz znajomego z tabeli.", this);
+                return;
+            }
+
+            var okno = new DodajZnajomegoWindow(_manager, znajomy) { Owner = this };
+            if (okno.ShowDialog() == true)
+            {
+                Filtruj_Znajomych();
+            }
+        }
+
+        private void EdytujRecenzje_Click(object sender, RoutedEventArgs e)
+        {
+            if (TabelaRecenzji.SelectedItem is not Recenzja recenzja)
+            {
+                KomunikatWindow.Pokaz("Błąd", "Najpierw wybierz recenzję z tabeli.", this);
+                return;
+            }
+
+            var okno = new DodajRecenzjeWindow(_manager, _kolekcja, recenzja) { Owner = this };
+            if (okno.ShowDialog() == true)
+            {
+                Odswiez_Recenzje();
+            }
+        }
     }
 }

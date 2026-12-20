@@ -38,7 +38,6 @@ namespace projekt_73294
             Close();
         }
 
-        // Pomocnicze metody statyczne (jak MessageBox.Show)
         public static void Pokaz(string tytul, string tresc, Window? owner = null)
         {
             var okno = new KomunikatWindow(tytul, tresc);
