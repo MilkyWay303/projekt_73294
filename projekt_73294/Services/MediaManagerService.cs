@@ -275,6 +275,11 @@ namespace projekt_73294.Services
 
         public void Wczytaj_Dane()
         {
+            _kolekcja.Wyczysc();
+            _lista_znajomych.Clear();
+            _lista_recenzji.Clear();
+            _lista_wypozyczen.Clear();
+
             List<MediaItem> przedmioty = _baza.Pobierz_MediaItems();
 
             foreach (MediaItem przedmiot in przedmioty)
@@ -292,5 +297,41 @@ namespace projekt_73294.Services
             _lista_wypozyczen.AddRange(wypozyczenia);
         }
 
+
+        public bool Edytuj_Znajomego(Znajomy znajomy)
+        {
+            try
+            {
+                return _lista_znajomych.Contains(znajomy) && _baza.Aktualizuj_Znajomego(znajomy);
+            }
+            catch (SqliteException)
+            {
+                return false;
+            }
+        }
+
+        public bool Edytuj_Recenzje(Recenzja recenzja)
+        {
+            try
+            {
+                return _lista_recenzji.Contains(recenzja) && _baza.Aktualizuj_Recenzje(recenzja);
+            }
+            catch (SqliteException)
+            {
+                return false;
+            }
+        }
+
+        public bool Edytuj_Przedmiot(MediaItem przedmiot)
+        {
+            try
+            {
+                return _kolekcja.Lista_Przedmiotow.Contains(przedmiot) && _baza.Aktualizuj_Przedmiot(przedmiot);
+            }
+            catch (SqliteException)
+            {
+                return false;
+            }
+        }
     }
 }
