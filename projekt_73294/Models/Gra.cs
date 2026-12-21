@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace projekt_73294.Models
+﻿namespace projekt_73294.Models
 {
     public class Gra : MediaItem
     {

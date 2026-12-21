@@ -1,20 +1,17 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Security.Policy;
-using System.Text;
-
-namespace projekt_73294.Models
+﻿namespace projekt_73294.Models
 {
     public class Recenzja
     {
         private int _ocena;
 
         public MediaItem Przedmiot { get; private set; }
+
         public int Id { get; private set; }
 
         public string? Tresc { get; set; }
 
         public DateTime Data_Wystawienia { get; private set; }
+
         public int Ocena
         {
             get
