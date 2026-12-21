@@ -1,5 +1,4 @@
-﻿
-using projekt_73294.Models;
+﻿using projekt_73294.Models;
 using projekt_73294.Services;
 using System.Windows;
 using System.Windows.Controls;
@@ -89,7 +88,6 @@ namespace projekt_73294
         {
             Close();
         }
-
 
         private void Dodaj_Click(object sender, RoutedEventArgs e)
         {
@@ -306,6 +304,5 @@ namespace projekt_73294
                 KomunikatWindow.Pokaz("Błąd", "Nie udało się dodać przedmiotu. Możliwy duplikat.", this);
             }
         }
-
     }
 }

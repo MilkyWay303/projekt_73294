@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace projekt_73294.Models
+﻿namespace projekt_73294.Models
 {
     public class MediaCollection
     {
@@ -14,6 +10,11 @@ namespace projekt_73294.Models
             {
                 return _lista_przedmiotow.AsReadOnly();
             }
+        }
+
+        public bool Czy_Duplikat(MediaItem przedmiot)
+        {
+            return _lista_przedmiotow.Any(element => element.GetType() == przedmiot.GetType() && element.Tytul == przedmiot.Tytul && element.Data_Wydania == przedmiot.Data_Wydania && element.Rodzaj == przedmiot.Rodzaj);
         }
 
         public bool Dodaj_Przedmiot(MediaItem przedmiot)
@@ -29,11 +30,6 @@ namespace projekt_73294.Models
                 _lista_przedmiotow.Add(przedmiot);
                 return true;
             }
-        }
-
-        public bool Czy_Duplikat(MediaItem przedmiot)
-        {
-            return _lista_przedmiotow.Any(element => element.GetType() == przedmiot.GetType() && element.Tytul == przedmiot.Tytul && element.Data_Wydania == przedmiot.Data_Wydania && element.Rodzaj == przedmiot.Rodzaj);
         }
 
         public bool Usun_Przedmiot(MediaItem przedmiot)
@@ -62,6 +58,5 @@ namespace projekt_73294.Models
         {
             _lista_przedmiotow.Clear(); 
         }
-
     }
 }

@@ -1,7 +1,5 @@
 ﻿using projekt_73294.Models;
 using projekt_73294.Services;
-using System;
-using System.Linq;
 using System.Windows;
 
 namespace projekt_73294
@@ -16,9 +14,7 @@ namespace projekt_73294
 
             _manager = manager;
 
-            PrzedmiotComboBox.ItemsSource = kolekcja.Lista_Przedmiotow
-                .Where(przedmiot => przedmiot.Rodzaj == Format.Fizyczne)
-                .ToList();
+            PrzedmiotComboBox.ItemsSource = kolekcja.Lista_Przedmiotow.Where(przedmiot => przedmiot.Rodzaj == Format.Fizyczne).ToList();
 
             ZnajomyComboBox.ItemsSource = _manager.Lista_Znajomych;
 

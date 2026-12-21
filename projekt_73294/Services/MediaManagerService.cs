@@ -1,8 +1,5 @@
 ﻿using Microsoft.Data.Sqlite;
 using projekt_73294.Models;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace projekt_73294.Services
 {
@@ -43,7 +40,33 @@ namespace projekt_73294.Services
             }
         }
 
-        public IReadOnlyList<Recenzja> Lista_Recenzji => _lista_recenzji.AsReadOnly();
+        public IReadOnlyList<Recenzja> Lista_Recenzji
+        {
+            get
+            {
+                return _lista_recenzji.AsReadOnly();
+            }
+        }
+        
+        public bool Dodaj_Przedmiot(MediaItem przedmiot)
+        {
+            if (_kolekcja.Czy_Duplikat(przedmiot))
+            {
+                return false;
+            }
+
+            try
+            {
+                _baza.Dodaj_MediaItem(przedmiot);
+                _kolekcja.Dodaj_Przedmiot(przedmiot);
+                return true;
+            }
+            catch (SqliteException)
+            {
+                return false;
+            }
+        }
+
         public bool Dodaj_Znajomego(Znajomy znajomy)
         {
             bool Czy_Duplikat = _lista_znajomych.Any(dane =>
@@ -67,45 +90,7 @@ namespace projekt_73294.Services
                 return false;
             }
         }
-
-
-
-        public bool Usun_Znajomego(Znajomy znajomy)
-        {
-            bool Czy_Ma_Wypozyczenia = _lista_wypozyczen.Any(item => item.Znajomy == znajomy);
-
-            try
-            {
-                if (!_lista_znajomych.Contains(znajomy) ||
-                    Czy_Ma_Wypozyczenia ||
-                    !_baza.Usun_Znajomego(znajomy))
-                {
-                    return false;
-                }
-                else
-                {
-                    _lista_znajomych.Remove(znajomy);
-                    return true;
-                }
-            }
-            catch (SqliteException)
-            {
-                return false;
-            }
-        }
-
-
-        public IReadOnlyList<Znajomy> Znajdz_Znajomego(string znajomy)
-        {
-            return _lista_znajomych.Where(dane => string.Equals(dane.Imie, znajomy, StringComparison.OrdinalIgnoreCase) || string.Equals(dane.Nazwisko, znajomy, StringComparison.OrdinalIgnoreCase) || string.Equals(dane.Email, znajomy, StringComparison.OrdinalIgnoreCase)).ToList();
-        }
-
-        public IReadOnlyList<Wypozyczenie> Historia_Wypozyczen_Znajomego(Znajomy znajomy)
-        {
-            return _lista_wypozyczen.Where(dane => dane.Znajomy == znajomy).ToList();
-        }
-
-
+        
         public bool Wypozycz_Przedmiot(MediaItem przedmiot, Znajomy znajomy, DateTime data_wypozyczenia, DateTime termin_zwrotu)
         {
             bool Czy_Znajomy_Istnieje = _lista_znajomych.Any(dane => dane == znajomy);
@@ -137,10 +122,76 @@ namespace projekt_73294.Services
                 return false;
             }
         }
+        
+        public bool Dodaj_Recenzje(Recenzja recenzja)
+        {
+            bool Czy_Istnieje = _kolekcja.Lista_Przedmiotow.Any(item => item == recenzja.Przedmiot);
 
+            if (!Czy_Istnieje)
+            {
+                return false;
+            }
 
+            try
+            {
+                _baza.Dodaj_Recenzje(recenzja);
+                _lista_recenzji.Add(recenzja);
+                return true;
+            }
+            catch (SqliteException)
+            {
+                return false;
+            }
+        }
+        
+        public bool Usun_Przedmiot(MediaItem przedmiot)
+        {
+            bool Czy_Ma_Recenzje = _lista_recenzji.Any(item => item.Przedmiot == przedmiot);
+            bool Czy_Ma_Wypozyczenia = _lista_wypozyczen.Any(item => item.Przedmiot == przedmiot);
 
+            try
+            {
+                if (!_kolekcja.Lista_Przedmiotow.Contains(przedmiot) ||
+                    Czy_Ma_Recenzje ||
+                    Czy_Ma_Wypozyczenia ||
+                    !_baza.Usun_MediaItem(przedmiot))
+                {
+                    return false;
+                }
 
+                _kolekcja.Usun_Przedmiot(przedmiot);
+                return true;
+            }
+            catch (SqliteException)
+            {
+                return false;
+            }
+        }
+        
+        public bool Usun_Znajomego(Znajomy znajomy)
+        {
+            bool Czy_Ma_Wypozyczenia = _lista_wypozyczen.Any(item => item.Znajomy == znajomy);
+
+            try
+            {
+                if (!_lista_znajomych.Contains(znajomy) ||
+                    Czy_Ma_Wypozyczenia ||
+                    !_baza.Usun_Znajomego(znajomy))
+                {
+                    return false;
+                }
+                else
+                {
+                    _lista_znajomych.Remove(znajomy);
+                    return true;
+                }
+            }
+            catch (SqliteException)
+            {
+                return false;
+            }
+        }
+        
         public bool Zwroc_Przedmiot(MediaItem przedmiot)
         {
             Wypozyczenie? Znalezione_Wypozyczenie = _lista_wypozyczen.FirstOrDefault(
@@ -169,90 +220,7 @@ namespace projekt_73294.Services
                 return false;
             }
         }
-
-
-
-        public Wypozyczenie? Znajdz_Wypozyczenie(MediaItem przedmiot)
-        {
-            Wypozyczenie? Znalezione_Wypozyczenie = _lista_wypozyczen.FirstOrDefault(item => item.Przedmiot == przedmiot && !item.Czy_Zwrocone);
-
-            if (Znalezione_Wypozyczenie == null)
-            {
-                return null;
-            }
-            return Znalezione_Wypozyczenie;
-        }
-
-
-        public bool Dodaj_Przedmiot(MediaItem przedmiot)
-        {
-            if (_kolekcja.Czy_Duplikat(przedmiot))
-            {
-                return false;
-            }
-
-            try
-            {
-                _baza.Dodaj_MediaItem(przedmiot);
-                _kolekcja.Dodaj_Przedmiot(przedmiot);
-                return true;
-            }
-            catch (SqliteException)
-            {
-                return false;
-            }
-        }
-
-
-
-        public bool Usun_Przedmiot(MediaItem przedmiot)
-        {
-            bool Czy_Ma_Recenzje = _lista_recenzji.Any(item => item.Przedmiot == przedmiot);
-            bool Czy_Ma_Wypozyczenia = _lista_wypozyczen.Any(item => item.Przedmiot == przedmiot);
-
-            try
-            {
-                if (!_kolekcja.Lista_Przedmiotow.Contains(przedmiot) ||
-                    Czy_Ma_Recenzje ||
-                    Czy_Ma_Wypozyczenia ||
-                    !_baza.Usun_MediaItem(przedmiot))
-                {
-                    return false;
-                }
-
-                _kolekcja.Usun_Przedmiot(przedmiot);
-                return true;
-            }
-            catch (SqliteException)
-            {
-                return false;
-            }
-        }
-
-
-
-        public bool Dodaj_Recenzje(Recenzja recenzja)
-        {
-            bool Czy_Istnieje = _kolekcja.Lista_Przedmiotow.Any(item => item == recenzja.Przedmiot);
-
-            if (!Czy_Istnieje)
-            {
-                return false;
-            }
-
-            try
-            {
-                _baza.Dodaj_Recenzje(recenzja);
-                _lista_recenzji.Add(recenzja);
-                return true;
-            }
-            catch (SqliteException)
-            {
-                return false;
-            }
-        }
-
-
+        
         public bool Usun_Recenzje(Recenzja recenzja)
         {
             try
@@ -266,6 +234,63 @@ namespace projekt_73294.Services
                     _lista_recenzji.Remove(recenzja);
                     return true;
                 }
+            }
+            catch (SqliteException)
+            {
+                return false;
+            }
+        }
+
+        public IReadOnlyList<Znajomy> Znajdz_Znajomego(string znajomy)
+        {
+            return _lista_znajomych.Where(dane => string.Equals(dane.Imie, znajomy, StringComparison.OrdinalIgnoreCase) || string.Equals(dane.Nazwisko, znajomy, StringComparison.OrdinalIgnoreCase) || string.Equals(dane.Email, znajomy, StringComparison.OrdinalIgnoreCase)).ToList();
+        }
+
+        public IReadOnlyList<Wypozyczenie> Historia_Wypozyczen_Znajomego(Znajomy znajomy)
+        {
+            return _lista_wypozyczen.Where(dane => dane.Znajomy == znajomy).ToList();
+        }
+
+        public Wypozyczenie? Znajdz_Wypozyczenie(MediaItem przedmiot)
+        {
+            Wypozyczenie? Znalezione_Wypozyczenie = _lista_wypozyczen.FirstOrDefault(item => item.Przedmiot == przedmiot && !item.Czy_Zwrocone);
+
+            if (Znalezione_Wypozyczenie == null)
+            {
+                return null;
+            }
+            return Znalezione_Wypozyczenie;
+        }
+
+        public bool Edytuj_Przedmiot(MediaItem przedmiot)
+        {
+            try
+            {
+                return _kolekcja.Lista_Przedmiotow.Contains(przedmiot) && _baza.Aktualizuj_Przedmiot(przedmiot);
+            }
+            catch (SqliteException)
+            {
+                return false;
+            }
+        }
+
+        public bool Edytuj_Znajomego(Znajomy znajomy)
+        {
+            try
+            {
+                return _lista_znajomych.Contains(znajomy) && _baza.Aktualizuj_Znajomego(znajomy);
+            }
+            catch (SqliteException)
+            {
+                return false;
+            }
+        }
+
+        public bool Edytuj_Recenzje(Recenzja recenzja)
+        {
+            try
+            {
+                return _lista_recenzji.Contains(recenzja) && _baza.Aktualizuj_Recenzje(recenzja);
             }
             catch (SqliteException)
             {
@@ -295,43 +320,6 @@ namespace projekt_73294.Services
 
             List<Wypozyczenie> wypozyczenia = _baza.Pobierz_Wypozyczenia(przedmioty, znajomi);
             _lista_wypozyczen.AddRange(wypozyczenia);
-        }
-
-
-        public bool Edytuj_Znajomego(Znajomy znajomy)
-        {
-            try
-            {
-                return _lista_znajomych.Contains(znajomy) && _baza.Aktualizuj_Znajomego(znajomy);
-            }
-            catch (SqliteException)
-            {
-                return false;
-            }
-        }
-
-        public bool Edytuj_Recenzje(Recenzja recenzja)
-        {
-            try
-            {
-                return _lista_recenzji.Contains(recenzja) && _baza.Aktualizuj_Recenzje(recenzja);
-            }
-            catch (SqliteException)
-            {
-                return false;
-            }
-        }
-
-        public bool Edytuj_Przedmiot(MediaItem przedmiot)
-        {
-            try
-            {
-                return _kolekcja.Lista_Przedmiotow.Contains(przedmiot) && _baza.Aktualizuj_Przedmiot(przedmiot);
-            }
-            catch (SqliteException)
-            {
-                return false;
-            }
         }
     }
 }

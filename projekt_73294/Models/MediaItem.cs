@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace projekt_73294.Models
+﻿namespace projekt_73294.Models
 {
     public enum Format
     {
@@ -13,6 +9,7 @@ namespace projekt_73294.Models
     public abstract class MediaItem
     {
         public int Id { get; private set; }
+
         public string Tytul { get; set; }
 
         public int Data_Wydania { get; set; }
